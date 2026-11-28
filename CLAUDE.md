@@ -34,7 +34,11 @@ There is no database and no admin panel — this is deliberate.
 ```
 
 `type` is one of: Accelerator, Incubator, Campus / Coworking,
-Community / Network, Support Program, Event.
+Community / Network, Support Program, Event. `secondaryType` takes a
+second value from the same list when an initiative is genuinely two
+things — Yes!Delft is both an accelerator and an incubator. Filters,
+counts and search treat both equally, so set it when it applies rather
+than forcing a single label.
 `province` is a Dutch province name, or `Nationwide`.
 `id` must be unique; new records take `max(id) + 1`.
 

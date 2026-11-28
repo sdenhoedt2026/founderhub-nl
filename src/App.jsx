@@ -20,7 +20,13 @@ const CITIES = [...new Set(INITIATIVES.map(i => i.city).filter(Boolean))].sort((
   return a.localeCompare(b);
 });
 const ALL_INDUSTRIES = [...new Set(INITIATIVES.flatMap(i => i.industries).filter(Boolean))].sort();
-const TYPES = [...new Set(INITIATIVES.map(i => i.type))].sort();
+// An initiative can legitimately be two things at once — Yes!Delft is both
+// an accelerator and an incubator — so both types count for filters,
+// counts and search.
+export const typesOf = (i) => [i.type, i.secondaryType].filter(Boolean);
+export const isType = (i, t) => typesOf(i).includes(t);
+
+const TYPES = [...new Set(INITIATIVES.flatMap(typesOf))].sort();
 const FORMATS = [...new Set(INITIATIVES.map(i => i.format).filter(Boolean))].sort();
 const ACCESS_OPTIONS = ["Open to all", "Application required"];
 const COST_OPTIONS = ["Free", "Paid"];
@@ -178,6 +184,7 @@ function ClaimEditModal({ initiative, onClose }) {
     initiative_name: initiative.name || "",
     url: initiative.url || "",
     type: initiative.type || "",
+    secondary_type: initiative.secondaryType || "",
     organization: initiative.organization || "",
     city: initiative.city || "",
     province: initiative.province || "",
@@ -288,9 +295,17 @@ function ClaimEditModal({ initiative, onClose }) {
                 </select>
               </div>
               <div style={field}>
-                <label style={label} htmlFor="ce_org">Run by</label>
-                <input id="ce_org" style={input} value={form.organization} onChange={set("organization")} maxLength={200} />
+                <label style={label} htmlFor="ce_type2">Also a…</label>
+                <select id="ce_type2" style={input} value={form.secondary_type} onChange={set("secondary_type")}>
+                  <option value="">Nothing else</option>
+                  {TYPES.filter((t) => t !== form.type).map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
               </div>
+            </div>
+
+            <div style={field}>
+              <label style={label} htmlFor="ce_org">Run by</label>
+              <input id="ce_org" style={input} value={form.organization} onChange={set("organization")} maxLength={200} />
             </div>
 
             <div style={row}>
@@ -527,7 +542,7 @@ function InitiativeDetailPage({ initiative, onNavigate }) {
   const all = useContext(InitiativesContext);
 
   const related = all
-    .filter((i) => i.id !== initiative.id && (i.city === initiative.city || i.type === initiative.type))
+    .filter((i) => i.id !== initiative.id && (i.city === initiative.city || typesOf(i).some((t) => isType(initiative, t))))
     .slice(0, 3);
 
   const facts = [
@@ -721,9 +736,9 @@ function HomePage({ onNavigate }) {
       <div style={{ maxWidth: 960, margin: "-30px auto 0", padding: "0 24px", position: "relative", zIndex: 10 }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
           <StatCard label="Initiatives" value={initiatives.length} icon={Rocket} onClick={() => onNavigate("directory")} />
-          <StatCard label="Locations" value={initiatives.filter(i => i.type === "Campus / Coworking").length} icon={Building2} onClick={() => onNavigate("directory", { type: "Campus / Coworking" })} />
-          <StatCard label="Events" value={initiatives.filter(i => i.type === "Event").length} icon={Mic} onClick={() => onNavigate("directory", { type: "Event" })} />
-          <StatCard label="Communities" value={initiatives.filter(i => i.type === "Community / Network").length} icon={Users} onClick={() => onNavigate("directory", { type: "Community / Network" })} />
+          <StatCard label="Locations" value={initiatives.filter(i => isType(i, "Campus / Coworking")).length} icon={Building2} onClick={() => onNavigate("directory", { type: "Campus / Coworking" })} />
+          <StatCard label="Events" value={initiatives.filter(i => isType(i, "Event")).length} icon={Mic} onClick={() => onNavigate("directory", { type: "Event" })} />
+          <StatCard label="Communities" value={initiatives.filter(i => isType(i, "Community / Network")).length} icon={Users} onClick={() => onNavigate("directory", { type: "Community / Network" })} />
         </div>
       </div>
 
@@ -733,7 +748,7 @@ function HomePage({ onNavigate }) {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12 }}>
           {Object.entries(TYPE_CONFIG).map(([type, cfg]) => {
             const Icon = cfg.icon;
-            const count = initiatives.filter(i => i.type === type).length;
+            const count = initiatives.filter(i => isType(i, type)).length;
             if (count === 0) return null;
             return (
               <button
@@ -854,14 +869,14 @@ function DirectoryPage({ initialFilters }) {
           !i.name.toLowerCase().includes(s) &&
           !i.organization.toLowerCase().includes(s) &&
           !i.notes.toLowerCase().includes(s) &&
-          !i.type.toLowerCase().includes(s) &&
+          !typesOf(i).some(t => t.toLowerCase().includes(s)) &&
           !(i.city && i.city.toLowerCase().includes(s))
         ) return false;
       }
       if (province && i.province !== province) return false;
       if (city && getCity(i) !== city) return false;
       if (industry && !i.industries.includes(industry)) return false;
-      if (type && i.type !== type) return false;
+      if (type && !isType(i, type)) return false;
       if (format && i.format !== format) return false;
       if (access && i.access !== access) return false;
       if (cost && i.cost !== cost) return false;
@@ -1049,10 +1064,21 @@ function SubmitPage() {
             </select>
           </div>
           <div style={field}>
+            <label style={label} htmlFor="secondary_type">Also a…</label>
+            <select id="secondary_type" style={input} value={form.secondary_type} onChange={set("secondary_type")}>
+              <option value="">Nothing else</option>
+              {TYPES.filter((t) => t !== form.type).map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div style={row}>
+          <div style={field}>
             <label style={label} htmlFor="organization">Run by</label>
             <input id="organization" style={input} value={form.organization}
                    onChange={set("organization")} maxLength={200} />
           </div>
+          <div />
         </div>
 
         <div style={row}>
