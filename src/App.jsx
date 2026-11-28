@@ -326,19 +326,34 @@ function HomePage({ onNavigate }) {
           }}>
             Discover {initiatives.length} accelerators, incubators, campuses, communities, programs, and events across the Netherlands.
           </p>
-          <button
-            onClick={() => onNavigate("directory")}
-            style={{
-              display: "inline-flex", alignItems: "center", gap: 8,
-              padding: "14px 32px", background: "#4f6df5", color: "white",
-              border: "none", borderRadius: 12, fontSize: 16, fontWeight: 600,
-              cursor: "pointer", transition: "all 0.15s ease",
-            }}
-            onMouseEnter={e => e.currentTarget.style.background = "#3b5de7"}
-            onMouseLeave={e => e.currentTarget.style.background = "#4f6df5"}
-          >
-            Browse all initiatives <ArrowRight size={18} />
-          </button>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
+            <button
+              onClick={() => onNavigate("directory")}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 8,
+                padding: "14px 32px", background: "#4f6df5", color: "white",
+                border: "none", borderRadius: 12, fontSize: 16, fontWeight: 600,
+                cursor: "pointer", transition: "all 0.15s ease",
+              }}
+              onMouseEnter={e => e.currentTarget.style.background = "#3b5de7"}
+              onMouseLeave={e => e.currentTarget.style.background = "#4f6df5"}
+            >
+              Browse all initiatives <ArrowRight size={18} />
+            </button>
+            <button
+              onClick={() => onNavigate("submit")}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 8,
+                padding: "14px 28px", background: "transparent", color: "#cbd5e1",
+                border: "1px solid rgba(203,213,225,0.35)", borderRadius: 12,
+                fontSize: 16, fontWeight: 600, cursor: "pointer", transition: "all 0.15s ease",
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.07)"; e.currentTarget.style.color = "white"; }}
+              onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#cbd5e1"; }}
+            >
+              Add an initiative
+            </button>
+          </div>
         </div>
       </div>
 
@@ -416,6 +431,43 @@ function HomePage({ onNavigate }) {
           </div>
         </div>
       )}
+
+      <div style={{ maxWidth: 960, margin: "0 auto 72px", padding: "0 24px" }}>
+        <div style={{
+          background: "linear-gradient(135deg, #f0f4ff 0%, #eef2ff 100%)",
+          border: "1px solid #dbe3fe", borderRadius: 18,
+          padding: "36px 32px", textAlign: "center",
+        }}>
+          <h2 style={{ fontSize: 22, fontWeight: 700, color: "#0f172a", margin: "0 0 10px" }}>
+            We're just getting started
+          </h2>
+          <p style={{
+            fontSize: 15.5, color: "#475569", lineHeight: 1.7,
+            margin: "0 auto 24px", maxWidth: 560,
+          }}>
+            This directory is nowhere near complete. Coverage is strongest around Zuid-Holland
+            and thin everywhere else, and new initiatives appear faster than any one person can
+            track them. If you run one, or know one that's missing, add it — that's how this
+            becomes a map founders can actually rely on.
+          </p>
+          <button
+            onClick={() => onNavigate("submit")}
+            style={{
+              display: "inline-flex", alignItems: "center", gap: 8,
+              padding: "13px 30px", background: "#4f6df5", color: "white",
+              border: "none", borderRadius: 12, fontSize: 15.5, fontWeight: 600,
+              cursor: "pointer", transition: "all 0.15s ease",
+            }}
+            onMouseEnter={e => e.currentTarget.style.background = "#3b5de7"}
+            onMouseLeave={e => e.currentTarget.style.background = "#4f6df5"}
+          >
+            Add an initiative <ArrowRight size={17} />
+          </button>
+          <p style={{ fontSize: 13, color: "#94a3b8", margin: "16px 0 0" }}>
+            Takes a minute. We review submissions weekly.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
