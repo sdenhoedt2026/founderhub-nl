@@ -3,6 +3,7 @@ import { Search, MapPin, Building2, ExternalLink, Filter, X, ChevronDown, Users,
 import INITIATIVES from "../data/initiatives.json";
 
 export const InitiativesContext = createContext([]);
+export const NavigateContext = createContext(null);
 
 
 const PROVINCES = [...new Set(INITIATIVES.map(i => i.province).filter(Boolean))].sort((a, b) => {
@@ -366,6 +367,7 @@ function InitiativeCard({ initiative }) {
   const accessBg = initiative.access === "Open to all" ? "#d1fae5" : "#fef3c7";
   const industryTags = INDUSTRY_TAGS[initiative.id] || initiative.industries || [];
   const [editing, setEditing] = useState(false);
+  const navigate = useContext(NavigateContext);
 
   const inner = (
     <div style={{
@@ -463,11 +465,19 @@ function InitiativeCard({ initiative }) {
   );
 
   const modal = editing ? <ClaimEditModal initiative={initiative} onClose={() => setEditing(false)} /> : null;
+  const href = `/initiative/${slugify(initiative.name)}`;
 
-  if (!initiative.url) return <div style={{ height: "100%" }}>{inner}{modal}</div>;
   return (
     <>
-      <a href={initiative.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", color: "inherit", display: "block", height: "100%" }}>
+      <a
+        href={href}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+          e.preventDefault();
+          if (navigate) navigate("initiative", null, initiative);
+        }}
+        style={{ textDecoration: "none", color: "inherit", display: "block", height: "100%" }}
+      >
         {inner}
       </a>
       {modal}
@@ -498,6 +508,150 @@ function StatCard({ label, value, icon: Icon, onClick }) {
         <div style={{ fontSize: 24, fontWeight: 700, color: "#0f172a" }}>{value}</div>
         <div style={{ fontSize: 13, color: "#64748b" }}>{label}</div>
       </div>
+    </div>
+  );
+}
+
+export const slugify = (name) =>
+  (name || "")
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+function InitiativeDetailPage({ initiative, onNavigate }) {
+  const config = TYPE_CONFIG[initiative.type] || { icon: Globe, color: "#64748b", bg: "#f1f5f9" };
+  const TypeIcon = config.icon;
+  const [editing, setEditing] = useState(false);
+  const all = useContext(InitiativesContext);
+
+  const related = all
+    .filter((i) => i.id !== initiative.id && (i.city === initiative.city || i.type === initiative.type))
+    .slice(0, 3);
+
+  const facts = [
+    ["Type", initiative.secondaryType ? `${initiative.type} · ${initiative.secondaryType}` : initiative.type],
+    ["Run by", initiative.organization],
+    ["Where", [initiative.city, initiative.province].filter(Boolean).join(", ")],
+    ["Access", initiative.access],
+    ["Cost", initiative.cost],
+    ["Format", initiative.format],
+    ["Runs", initiative.frequency],
+  ].filter(([, v]) => v);
+
+  return (
+    <div style={{ maxWidth: 760, margin: "0 auto", padding: "32px 24px 80px" }}>
+      <button
+        onClick={() => onNavigate("directory")}
+        style={{
+          background: "none", border: "none", padding: 0, marginBottom: 24,
+          fontSize: 14, fontFamily: "inherit", color: "#64748b", cursor: "pointer",
+          display: "inline-flex", alignItems: "center", gap: 6,
+        }}
+      >
+        ← Back to the directory
+      </button>
+
+      <span style={{
+        display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px",
+        background: config.bg, color: config.color, borderRadius: 20,
+        fontSize: 12.5, fontWeight: 600, marginBottom: 14,
+      }}>
+        <TypeIcon size={14} /> {initiative.type}
+      </span>
+
+      <h1 style={{ fontSize: "clamp(26px, 4vw, 34px)", fontWeight: 800, color: "#0f172a", margin: "0 0 8px", lineHeight: 1.2 }}>
+        {initiative.name}
+      </h1>
+      {initiative.organization && (
+        <p style={{ fontSize: 15, color: "#94a3b8", margin: "0 0 20px" }}>{initiative.organization}</p>
+      )}
+
+      {initiative.description && (
+        <p style={{ fontSize: 17, color: "#334155", lineHeight: 1.75, margin: "0 0 28px" }}>
+          {initiative.description}
+        </p>
+      )}
+
+      {initiative.url && (
+        <a href={initiative.url} target="_blank" rel="noopener noreferrer"
+           style={{
+             display: "inline-flex", alignItems: "center", gap: 8, padding: "12px 24px",
+             background: "#4f6df5", color: "white", borderRadius: 10,
+             fontSize: 15, fontWeight: 600, textDecoration: "none", marginBottom: 32,
+           }}>
+          Visit website <ExternalLink size={16} />
+        </a>
+      )}
+
+      <div style={{ background: "white", border: "1px solid #e8ecf2", borderRadius: 14, overflow: "hidden", marginBottom: 32 }}>
+        {facts.map(([k, v], i) => (
+          <div key={k} style={{
+            display: "grid", gridTemplateColumns: "140px 1fr", gap: 16,
+            padding: "13px 20px", fontSize: 14.5,
+            borderTop: i === 0 ? "none" : "1px solid #f1f5f9",
+          }}>
+            <span style={{ color: "#94a3b8", fontWeight: 500 }}>{k}</span>
+            <span style={{ color: "#0f172a" }}>{v}</span>
+          </div>
+        ))}
+      </div>
+
+      {initiative.industries && initiative.industries.length > 0 && (
+        <div style={{ marginBottom: 32 }}>
+          <h2 style={{ fontSize: 14, fontWeight: 600, color: "#64748b", margin: "0 0 10px" }}>Focus areas</h2>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {initiative.industries.map((t) => (
+              <span key={t} style={{
+                fontSize: 13, fontWeight: 500, padding: "4px 11px",
+                background: "#f1f5f9", color: "#475569", borderRadius: 7,
+              }}>{t}</span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div style={{ borderTop: "1px solid #e8ecf2", paddingTop: 20, marginBottom: 36 }}>
+        <p style={{ fontSize: 14, color: "#64748b", margin: "0 0 10px", lineHeight: 1.6 }}>
+          Is something here wrong or out of date?
+        </p>
+        <button
+          onClick={() => setEditing(true)}
+          style={{
+            padding: "9px 18px", background: "#f6f8fb", border: "1px solid #e2e8f0",
+            borderRadius: 9, fontSize: 14, fontFamily: "inherit", fontWeight: 600,
+            color: "#334155", cursor: "pointer",
+          }}
+        >
+          Claim or correct this listing
+        </button>
+      </div>
+
+      {related.length > 0 && (
+        <div>
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: "#0f172a", margin: "0 0 14px" }}>Related initiatives</h2>
+          <div style={{ display: "grid", gap: 10 }}>
+            {related.map((r) => (
+              <button
+                key={r.id}
+                onClick={() => onNavigate("initiative", null, r)}
+                style={{
+                  textAlign: "left", background: "white", border: "1px solid #e8ecf2",
+                  borderRadius: 11, padding: "14px 18px", cursor: "pointer", fontFamily: "inherit",
+                }}
+              >
+                <div style={{ fontSize: 15, fontWeight: 600, color: "#0f172a" }}>{r.name}</div>
+                <div style={{ fontSize: 13, color: "#94a3b8", marginTop: 2 }}>
+                  {[r.type, r.city].filter(Boolean).join(" · ")}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {editing && <ClaimEditModal initiative={initiative} onClose={() => setEditing(false)} />}
     </div>
   );
 }
@@ -963,16 +1117,69 @@ function SubmitPage() {
 
 // ─── MAIN APP ────────────────────────────────────────────────────────────────
 
+const PATHS = { home: "/", directory: "/directory", about: "/about", submit: "/submit" };
+
+function routeFromPath(pathname) {
+  const path = (pathname || "/").replace(/\/+$/, "") || "/";
+  const match = path.match(/^\/initiative\/(.+)$/);
+  if (match) {
+    const found = INITIATIVES.find((i) => slugify(i.name) === match[1]);
+    if (found) return { page: "initiative", initiative: found };
+    return { page: "directory", initiative: null };
+  }
+  const entry = Object.entries(PATHS).find(([, v]) => v === path);
+  return { page: entry ? entry[0] : "home", initiative: null };
+}
+
 export default function App() {
-  const [page, setPage] = useState("home");
+  const initial = typeof window !== "undefined"
+    ? routeFromPath(window.location.pathname)
+    : { page: "home", initiative: null };
+
+  const [page, setPage] = useState(initial.page);
+  const [current, setCurrent] = useState(initial.initiative);
   const [directoryFilters, setDirectoryFilters] = useState({});
   const initiatives = INITIATIVES;
 
+  const pathFor = (p, initiative) =>
+    p === "initiative" && initiative ? `/initiative/${slugify(initiative.name)}` : PATHS[p] || "/";
 
-  const navigate = (p, filters) => {
+  // Keep the document head in step with the route, so a shared link and the
+  // browser tab say what the page is rather than always the site name.
+  useEffect(() => {
+    const site = "Founders Lift";
+    const titles = {
+      home: `${site} — Find Your Founder Community in the Netherlands`,
+      directory: `Directory — ${site}`,
+      about: `About — ${site}`,
+      submit: `Submit an initiative — ${site}`,
+    };
+    document.title = page === "initiative" && current
+      ? `${current.name} — ${site}`
+      : titles[page] || titles.home;
+
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute("href", `https://founderslift.nl${pathFor(page, current)}`);
+  }, [page, current]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const r = routeFromPath(window.location.pathname);
+      setPage(r.page);
+      setCurrent(r.initiative);
+      setDirectoryFilters({});
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const navigate = (p, filters, initiative) => {
     setPage(p);
+    setCurrent(initiative || null);
     if (filters) setDirectoryFilters(filters);
     else setDirectoryFilters({});
+    const next = pathFor(p, initiative);
+    if (window.location.pathname !== next) window.history.pushState({}, "", next);
     window.scrollTo(0, 0);
   };
 
@@ -987,6 +1194,7 @@ export default function App() {
 
   return (
     <InitiativesContext.Provider value={initiatives}>
+    <NavigateContext.Provider value={navigate}>
     <div style={{ minHeight: "100vh", background: "#f8fafc", fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
       <nav style={{
         background: "white", borderBottom: "1px solid #e8ecf2", padding: "0 24px",
@@ -1012,6 +1220,7 @@ export default function App() {
         </div>
       </nav>
 
+      {page === "initiative" && current && <InitiativeDetailPage initiative={current} onNavigate={navigate} />}
       {page === "home" && <HomePage onNavigate={navigate} />}
       {page === "directory" && <DirectoryPage key={JSON.stringify(directoryFilters)} initialFilters={directoryFilters} />}
       {page === "about" && <AboutPage onNavigate={navigate} />}
@@ -1026,6 +1235,7 @@ export default function App() {
         </p>
       </footer>
     </div>
+    </NavigateContext.Provider>
     </InitiativesContext.Provider>
   );
 }
