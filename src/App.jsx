@@ -1,227 +1,26 @@
 import { useState, useMemo, useEffect, createContext, useContext } from "react";
 import { Search, MapPin, Building2, ExternalLink, Filter, X, ChevronDown, Users, Mic, Rocket, Globe, ArrowRight, Tag, Briefcase, Lightbulb, Lock, DollarSign } from "lucide-react";
-import { supabase } from "./lib/supabase.js";
+import INITIATIVES from "../data/initiatives.json";
 
 export const InitiativesContext = createContext([]);
 
-// ─── FALLBACK DATA (used before Supabase loads) ──────────────────────────────
-const FALLBACK_INITIATIVES = [
-  { id: 18, name: "42Workspace", type: "Campus / Coworking", secondaryType: "", url: "https://42workspace.com", organization: "42Workspace", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 68, name: "Accelerator Program", type: "Accelerator", secondaryType: "", url: "https://yesdelft.com/services/accelerator-program/", organization: "Yes!Delft", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 96, name: "ACCEZ voor innovators en leiders in (glas)tuinbouw", type: "Support Program", secondaryType: "", url: "https://accez.nl", organization: "ECE / Provincie Zuid Holland", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 19, name: "Aerospace Innovation Hub", type: "Campus / Coworking", secondaryType: "", url: "https://aerospaceinnovationhub.nl/", organization: "Aerospace Innovation Hub", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 182, name: "AI House", type: "Campus / Coworking", secondaryType: "", url: "https://www.aihouse.nl/", organization: "AI House", access: "Open to all", cost: "Paid", notes: "", province: "", city: "Amsterdam", industries: [], format: "" },
-  { id: 69, name: "AI Validation & Acceleration", type: "Accelerator", secondaryType: "", url: "https://mondai.tudelftcampus.nl/en/", organization: "Yes!Delft", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 165, name: "Amsterdam Tech Week", type: "Event", secondaryType: "", url: "https://amstechweek.com/", organization: "Amsterdam Tech Week", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 178, name: "Antler", type: "Accelerator", secondaryType: "", url: "https://www.antler.co/continental-europe", organization: "Antler", access: "Application required", cost: "Equity-based", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 20, name: "Apollo14", type: "Campus / Coworking", secondaryType: "", url: "https://www.apollo14.nl", organization: "Apollo14", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 173, name: "B.Amsterdam", type: "Campus / Coworking", secondaryType: "", url: "https://b-amsterdam.com/", organization: "B.Amsterdam", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 129, name: "Bakkie Impact", type: "Event", secondaryType: "", url: "https://www.voorgoedagency.nl/bakkie-impact-opstroopsessie/", organization: "Voorgoed Agency", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 21, name: "Biopartner", type: "Campus / Coworking", secondaryType: "", url: "https://www.biopartnerleiden.nl/", organization: "Biopartner", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 11, name: "Biotech Campus Delft", type: "Campus / Coworking", secondaryType: "", url: "https://www.biotechcampusdelft.com", organization: "Biotech Campus Delft", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 97, name: "Biotech Training Facility", type: "Support Program", secondaryType: "", url: "https://biotechtrainingfacility.com/en", organization: "Leiden Bio Science Park", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 7, name: "BlueCity", type: "Incubator", secondaryType: "Campus / Coworking", url: "https://www.bluecity.nl", organization: "BlueCity", access: "Application required", cost: "Paid", notes: "Physical workspace in former Tropicana swimming pool; also open as event/meeting venue", province: "", city: "", industries: [], format: "" },
-  { id: 179, name: "Brightlands", type: "Campus / Coworking", secondaryType: "Accelerator", url: "https://www.brightlands.com/", organization: "Brightlands", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 22, name: "Buccaneer Delft", type: "Campus / Coworking", secondaryType: "", url: "https://www.buccaneerdelft.com", organization: "Buccaneer Delft", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 172, name: "bwise", type: "Community / Network", secondaryType: "Accelerator", url: "https://bwise.tech/", organization: "bwise", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 23, name: "Caballerofabriek", type: "Campus / Coworking", secondaryType: "", url: "https://www.caballerofabriek.nl", organization: "Caballerofabriek", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 128, name: "Campus Regeling Zuid Holland", type: "Support Program", secondaryType: "", url: "https://www.zuid-holland.nl/online-regelen/subsidies/subsidies/campussen-subsidie/", organization: "Provincie Zuid Holland", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 24, name: "Campus@Sea", type: "Campus / Coworking", secondaryType: "", url: "https://www.campusatsea.nl", organization: "Campus@Sea", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 146, name: "CIC Monthly Meetup", type: "Event", secondaryType: "", url: "https://cic.com/attend-an-event/", organization: "CIC Rotterdam", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 25, name: "CIC Rotterdam", type: "Campus / Coworking", secondaryType: "", url: "https://cic.com/rotterdam", organization: "CIC Rotterdam", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 99, name: "CIRCO - Circular Design Tracks", type: "Support Program", secondaryType: "", url: "https://www.bluecity.nl/zakelijke-programma-s/circo-tracks", organization: "BlueCity", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 100, name: "Circulair Loket", type: "Support Program", secondaryType: "", url: "https://www.bluecity.nl/zakelijke-programma-s/circulair-loket", organization: "BlueCity", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 101, name: "Circulaire Ketenprojecten", type: "Support Program", secondaryType: "", url: "https://www.bluecity.nl/zakelijke-programma-s/circulaire-ketenprojecten", organization: "BlueCity", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 1, name: "Circular Factory", type: "Accelerator", secondaryType: "", url: "https://www.circular-factory.com", organization: "Circular Factory", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 102, name: "Circular Ideation Lab", type: "Support Program", secondaryType: "", url: "https://www.bluecity.nl/zakelijke-programma-s/circular-ideation-lab", organization: "BlueCity", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 103, name: "Climate Tech Scale-up Support", type: "Support Program", secondaryType: "", url: "", organization: "Provincie Zuid Holland", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 163, name: "COHORT", type: "Community / Network", secondaryType: "", url: "https://cohort-connective.lovable.app/", organization: "COHORT", access: "Open to all", cost: "Free", notes: "Community connecting founders and builders.", province: "", city: "", industries: [], format: "" },
-  { id: 175, name: "Crossroads", type: "Event", secondaryType: "", url: "https://crossroadsevent.nl/", organization: "Crossroads", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 89, name: "Cyber Security Incubatieprogramma", type: "Incubator", secondaryType: "", url: "https://yesdelft.com/", organization: "Yes!Delft", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 70, name: "Cyber Security Validation & Acceleration", type: "Accelerator", secondaryType: "", url: "https://yesdelft.com/events/cybersecurity/", organization: "Yes!Delft", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 26, name: "Dutch Innovation Factory", type: "Campus / Coworking", secondaryType: "", url: "https://community.dutchinnovationpark.nl/nl/", organization: "Dutch Innovation Factory", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 104, name: "Dutch New Narrative Lab", type: "Support Program", secondaryType: "", url: "https://www.dnnl.org", organization: "ECE", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 27, name: "Duurzaamheidsfabriek", type: "Campus / Coworking", secondaryType: "", url: "https://www.duurzaamheidsfabriek.nl", organization: "Duurzaamheidsfabriek", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 2, name: "EIT Health", type: "Accelerator", secondaryType: "", url: "https://eithealth.eu", organization: "EIT Health", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 105, name: "Energie Financieringsdesk TKI", type: "Support Program", secondaryType: "", url: "https://topsectorenergie.nl/nl/subsidiemogelijkheden/financieringsloket/", organization: "Provincie Zuid Holland", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 134, name: "Erasmus University Challenge", type: "Incubator", secondaryType: "", url: "https://erasmusuniversitychallenge.nl/", organization: "Erasmus Enterprise", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 90, name: "ESA BIC Noordwijk", type: "Incubator", secondaryType: "", url: "https://www.sbicnoordwijk.nl/esa-bic/", organization: "SBIC Noordwijk", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 106, name: "ESA Technology Broker NL", type: "Support Program", secondaryType: "", url: "https://www.esa-technology-broker.nl/", organization: "SBIC / Space Campus", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 107, name: "European Scaleup Institute", type: "Support Program", secondaryType: "", url: "https://scaleupinstitute.eu/", organization: "ECE", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 135, name: "Events Buccaneer", type: "Event", secondaryType: "", url: "https://buccaneerdelft.com/events/", organization: "Buccaneer Delft", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 8, name: "Forward Incubator", type: "Incubator", secondaryType: "", url: "https://www.newcomersforward.com/", organization: "Forward·Inc", access: "Application required", cost: "Free", notes: "Focused on entrepreneurs with newcomer/refugee background; based at CIC Rotterdam", province: "", city: "", industries: [], format: "" },
-  { id: 176, name: "Founded in the North", type: "Support Program", secondaryType: "", url: "https://www.founded.in/en", organization: "Founded in the North", access: "Application required", cost: "Free", notes: "Support program for startups in Groningen and Leeuwarden.", province: "", city: "", industries: [], format: "" },
-  { id: 169, name: "Founder Fuel", type: "Community / Network", secondaryType: "", url: "https://www.founderfuel.vc/", organization: "Founder Fuel", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 168, name: "Founder Mesh", type: "Community / Network", secondaryType: "", url: "https://www.foundersmesh.com/", organization: "Founder Mesh", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 184, name: "Founder Resilience Circle", type: "Community / Network", secondaryType: "", url: "https://rslnc-inc.com/founder-circle/", organization: "Founder Resilience Circle", access: "Open to all", cost: "Free", notes: "", province: "", city: "The Netherlands", industries: [], format: "" },
-  { id: 162, name: "Founders Boxing Club", type: "Community / Network", secondaryType: "", url: "https://www.foundersboxingclub.com/", organization: "Founders Boxing Club", access: "Open to all", cost: "Paid", notes: "Boxing club and community for founders and entrepreneurs.", province: "", city: "", industries: [], format: "" },
-  { id: 166, name: "Fuse Enschede", type: "Event", secondaryType: "", url: "https://novelt.com/nl/events/129/fuse-enschede", organization: "Novelt", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 72, name: "Globaliser Program", type: "Accelerator", secondaryType: "", url: "https://dutchbasecamp.org/", organization: "DutchBasecamp", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 73, name: "Green Chemistry Accelerator", type: "Accelerator", secondaryType: "", url: "https://groenechemie.nl/nl/green-chemistry-accelerator", organization: "Innovation Quarter", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 28, name: "Groothandelsgebouw", type: "Campus / Coworking", secondaryType: "", url: "https://www.groothandelsgebouw.nl", organization: "Groothandelsgebouw", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 50, name: "Hague Security Delta", type: "Community / Network", secondaryType: "", url: "https://www.securitydelta.nl", organization: "Hague Security Delta", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 74, name: "Health Tech Accelerator", type: "Accelerator", secondaryType: "", url: "https://www.innovationquarter.nl/health-tech-accelerator-2024-afgetrapt/", organization: "Innovation Quarter", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 164, name: "Hello Tomorrow", type: "Event", secondaryType: "", url: "https://hello-tomorrow.org/", organization: "Hello Tomorrow", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 108, name: "Het Groeicollege", type: "Support Program", secondaryType: "", url: "https://www.ece.nl/scaleup-programmas/", organization: "ECE", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 9, name: "Hortiheroes", type: "Incubator", secondaryType: "", url: "https://hortiheroes.com/", organization: "Hortiheroes", access: "Application required", cost: "Free", notes: "Based at World Horti Center, Naaldwijk", province: "", city: "", industries: [], format: "" },
-  { id: 141, name: "Hortiheroes Hackathon", type: "Event", secondaryType: "", url: "https://hortiheroes.com/career/hortiheroes-hackathon/", organization: "Hortiheroes", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 75, name: "Hortiscience Validation & Acceleration", type: "Accelerator", secondaryType: "", url: "https://hiceu.com/en/", organization: "Yes!Delft", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 67, name: "HortiTech", type: "Support Program", secondaryType: "", url: "https://horti-tech.com/", organization: "HortiTech", access: "Application required", cost: "Paid", notes: "R&D and education consultancy for greenhouse horticulture", province: "", city: "", industries: [], format: "" },
-  { id: 183, name: "House of Founders", type: "Community / Network", secondaryType: "", url: "https://foundershouse.nl/", organization: "House of Founders", access: "Open to all", cost: "Free", notes: "", province: "", city: "The Netherlands", industries: [], format: "" },
-  { id: 29, name: "House of Quantum", type: "Campus / Coworking", secondaryType: "", url: "https://www.houseofquantum.com/", organization: "House of Quantum", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 177, name: "HumanX Europe", type: "Event", secondaryType: "", url: "https://www.humanx.co/europe", organization: "HumanX", access: "Open to all", cost: "Paid", notes: "AI summit in Amsterdam.", province: "", city: "", industries: ["AI"], format: "" },
-  { id: 142, name: "Hydrogen Innovation Community Events", type: "Event", secondaryType: "", url: "", organization: "Provincie Zuid Holland", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 76, name: "Ignition Programme", type: "Accelerator", secondaryType: "", url: "https://www.sbicnoordwijk.nl/ignition-programme/", organization: "SBIC Noordwijk", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 143, name: "Impact Fest", type: "Event", secondaryType: "", url: "https://www.impactfest.nl/", organization: "ImpactCity the Hague", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 109, name: "Impact Studio", type: "Support Program", secondaryType: "", url: "https://www.tudelft.nl/innovatie-impact/ondernemerschap/impact-studio", organization: "TU Delft", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 64, name: "ImpactCity the Hague", type: "Community / Network", secondaryType: "", url: "https://www.impactcity.nl", organization: "ImpactCity", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 124, name: "Innovatieprogramma Zorgtech", type: "Support Program", secondaryType: "", url: "https://www.medicaldelta.nl/samenwerkingen/innovatieprogramma-zorgtech", organization: "Medical Delta", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 52, name: "iTanks", type: "Community / Network", secondaryType: "", url: "https://www.itanks.eu", organization: "iTanks", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 30, name: "Katoenhuis", type: "Campus / Coworking", secondaryType: "Community / Network", url: "https://www.katoenhuis.nl/", organization: "Katoenhuis", access: "Open to all", cost: "Paid", notes: "Also serves as physical hub for SHINE immersive tech network", province: "", city: "", industries: [], format: "" },
-  { id: 12, name: "Leiden Bio Science Park", type: "Campus / Coworking", secondaryType: "", url: "https://leidenbiosciencepark.nl/", organization: "Leiden Bio Science Park", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 167, name: "LevelUp", type: "Event", secondaryType: "", url: "https://levelup-event.nl/", organization: "LevelUp", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 144, name: "LSH Breakfast", type: "Event", secondaryType: "", url: "https://rotterdamsquare.nl/", organization: "Rotterdam Square", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 77, name: "Maritime Accelerator", type: "Accelerator", secondaryType: "", url: "https://portxl.org/about-us/why-join-portxl/", organization: "PortXL", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 78, name: "Maritime Validation & Acceleration", type: "Accelerator", secondaryType: "", url: "https://yesdelft.com/events/maritime-industry-innovation-challenge/", organization: "Yes!Delft", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 111, name: "Market Readiness Program", type: "Support Program", secondaryType: "", url: "https://www.innovationquarter.nl/item/market-readiness-program/", organization: "Innovation Quarter", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 53, name: "Medical Delta", type: "Community / Network", secondaryType: "", url: "https://www.medicaldelta.nl/", organization: "Medical Delta", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 79, name: "MedTech Validation & Acceleration", type: "Accelerator", secondaryType: "", url: "https://yesdelft.com/events/validation-program-for-med-tech-startups/", organization: "Yes!Delft", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 125, name: "Meet your Co-founder", type: "Support Program", secondaryType: "", url: "https://yesdelft.com/services/meet-your-co-founder/", organization: "Yes!Delft", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 126, name: "Meet your Co-founder XL", type: "Support Program", secondaryType: "", url: "https://www.incubatorsunited.com/", organization: "Incubators United", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 33, name: "Microlab", type: "Campus / Coworking", secondaryType: "", url: "https://www.microlab.nl", organization: "Microlab", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 4, name: "Mobility Lab", type: "Accelerator", secondaryType: "", url: "https://mobilitylab.nl/", organization: "Mobility Lab", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 145, name: "Monthly Climate Tech Community Sessions", type: "Event", secondaryType: "", url: "https://platformzero.co/pz-events/", organization: "Platform Zero", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 32, name: "Mr Green Offices", type: "Campus / Coworking", secondaryType: "", url: "https://mrgreenoffices.nl/", organization: "Mr Green Offices", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 80, name: "New Energy Validation & Acceleration", type: "Accelerator", secondaryType: "", url: "https://newenergychallenge.com/", organization: "Yes!Delft", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 34, name: "NEXT Delft", type: "Campus / Coworking", secondaryType: "", url: "https://www.nextdelft.nl", organization: "NEXT Delft", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 147, name: "NL Space Campus Network & Drinks", type: "Event", secondaryType: "", url: "https://www.nlspacecampus.eu/nlspaceweek/nl-space-campus-network-drinks-xl/", organization: "Space Campus", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 148, name: "NL Space Week", type: "Event", secondaryType: "", url: "https://www.nlspacecampus.eu/nlspaceweek/", organization: "Space Campus", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 149, name: "NL Startup Competition", type: "Event", secondaryType: "", url: "https://nlstartupcompetition.com/", organization: "Erasmus Enterprise", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 55, name: "Noorderwind", type: "Community / Network", secondaryType: "", url: "https://www.noorderwind.co/", organization: "Noorderwind", access: "Application required", cost: "Free", notes: "Sustainable startup support collective", province: "", city: "", industries: [], format: "" },
-  { id: 54, name: "North Sea Farmers", type: "Community / Network", secondaryType: "", url: "https://www.northseafarmers.org/", organization: "North Sea Farmers", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 35, name: "ONS Schiedam", type: "Campus / Coworking", secondaryType: "", url: "https://www.onsschiedam.nl", organization: "ONS Schiedam", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 150, name: "Philips Innovation Award", type: "Event", secondaryType: "", url: "https://www.phia.nl/", organization: "Philips Innovation Award", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 36, name: "Planet b.io", type: "Campus / Coworking", secondaryType: "", url: "https://www.planet-b.io", organization: "Planet b.io", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 93, name: "Planet B.io Community Program", type: "Community / Network", secondaryType: "", url: "https://www.planet-b.io/community/", organization: "Planet b.io", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 37, name: "Plant One", type: "Campus / Coworking", secondaryType: "", url: "https://www.plantone.nl", organization: "Plant One", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 38, name: "Platform Zero", type: "Campus / Coworking", secondaryType: "", url: "https://www.platformzero.co", organization: "Platform Zero", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 10, name: "PLNT", type: "Incubator", secondaryType: "Campus / Coworking", url: "https://www.plnt.nl", organization: "PLNT", access: "Application required", cost: "Paid", notes: "Also a campus with open coworking memberships", province: "", city: "", industries: [], format: "" },
-  { id: 151, name: "PLNT Festival", type: "Event", secondaryType: "", url: "https://plnt.nl/events/", organization: "PLNT", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 81, name: "Pole Position Program", type: "Accelerator", secondaryType: "", url: "https://techleap.nl/programmes/pole-position/", organization: "Techleap", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 3, name: "PortXL", type: "Accelerator", secondaryType: "", url: "https://www.portxl.org", organization: "PortXL", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 114, name: "Programma Energie & Klimaat", type: "Support Program", secondaryType: "", url: "https://www.innovationquarter.nl/item/energie-en-klimaat/", organization: "Provincie Zuid Holland", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 115, name: "Programma Zorgtech", type: "Support Program", secondaryType: "", url: "https://www.innovationquarter.nl/item/zorgtech/", organization: "Provincie Zuid Holland", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 39, name: "Progress Bar", type: "Campus / Coworking", secondaryType: "", url: "https://www.progressbar.nl", organization: "Progress Bar", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 56, name: "Protein Port", type: "Community / Network", secondaryType: "", url: "https://www.proteinport.com/", organization: "Protein Port", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 57, name: "Quantum Delta", type: "Community / Network", secondaryType: "", url: "https://www.quantumdelta.nl", organization: "Quantum Delta", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 40, name: "RDM Campus", type: "Campus / Coworking", secondaryType: "", url: "https://www.rdmrotterdam.nl", organization: "RDM Campus", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 116, name: "Ready to Start", type: "Support Program", secondaryType: "", url: "https://plnt.nl/en/programs/ready-to-start/", organization: "PLNT", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 82, name: "Rise Program", type: "Accelerator", secondaryType: "", url: "https://scaleups.techleap.nl/offer/rise", organization: "Techleap", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 41, name: "Robohouse (TU Delft)", type: "Campus / Coworking", secondaryType: "", url: "https://www.robohouse.nl", organization: "Robohouse", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 58, name: "Rotterdam Partners", type: "Community / Network", secondaryType: "", url: "https://www.rotterdampartners.nl", organization: "Rotterdam Partners", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 42, name: "Rotterdam Science Tower", type: "Campus / Coworking", secondaryType: "", url: "https://www.rotterdamsciencetower.nl", organization: "Rotterdam Science Tower", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 13, name: "Rotterdam Square", type: "Campus / Coworking", secondaryType: "", url: "https://www.rotterdamsquare.nl", organization: "Rotterdam Square", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 153, name: "Scale-up UnConference", type: "Event", secondaryType: "", url: "https://www.tudelftcampus.nl/event/scale-up-unconference/", organization: "Yes!Delft", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 65, name: "ScaleBooster", type: "Support Program", secondaryType: "", url: "https://www.scalebooster.nl", organization: "ScaleBooster", access: "Application required", cost: "Free", notes: "Zoetermeer-based growth program; runs ELITE accelerator track from March 2025", province: "", city: "", industries: [], format: "" },
-  { id: 5, name: "ScaleNL", type: "Accelerator", secondaryType: "", url: "https://scalenl.com/", organization: "ScaleNL", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 154, name: "SHE LEADS+ Annual Event", type: "Event", secondaryType: "", url: "https://www.ece.nl/she-leads/", organization: "ECE", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 59, name: "SHINE", type: "Community / Network", secondaryType: "", url: "https://www.katoenhuis.nl/", organization: "SHINE / Katoenhuis", access: "Application required", cost: "Free", notes: "Network for immersive tech (VR/AR/MR); physical hub at Katoenhuis Rotterdam", province: "", city: "", industries: [], format: "" },
-  { id: 83, name: "Shine Program", type: "Accelerator", secondaryType: "", url: "https://scaleups.techleap.nl/offer/shine", organization: "Techleap", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 117, name: "Smart Energy Systems", type: "Support Program", secondaryType: "", url: "https://www.ondernemen010.nl/smart-energy-systems/", organization: "Gemeente Rotterdam", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 94, name: "Smart Hydrogen Hub", type: "Community / Network", secondaryType: "", url: "https://www.rotterdammaritimecapital.com/news/we-are-building-the-smart-hydrogen-hub-for-and-with-m4h", organization: "Provincie Zuid Holland", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 84, name: "Soft Landing", type: "Accelerator", secondaryType: "", url: "https://www.sbicnoordwijk.nl/soft-landing-programme/", organization: "SBIC Noordwijk", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 43, name: "Space Business Innovation Centre Noordwijk", type: "Campus / Coworking", secondaryType: "", url: "https://www.sbicnoordwijk.nl/startup-hub/", organization: "SBIC Noordwijk", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 14, name: "Space Campus", type: "Campus / Coworking", secondaryType: "", url: "https://www.nlspacecampus.eu/", organization: "Space Campus", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 85, name: "Start Up & Lift Off", type: "Accelerator", secondaryType: "", url: "https://unmannedvalley.nl/su-lo/", organization: "Unmanned Valley", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 171, name: "Startup Amsterdam", type: "Support Program", secondaryType: "", url: "https://www.iamsterdam.com/bedrijven-in-amsterdam/startup-amsterdam", organization: "I amsterdam", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 60, name: "Startup Grind Rotterdam", type: "Community / Network", secondaryType: "Event", url: "https://www.startupgrind.com/rotterdam/", organization: "Startup Grind", access: "Open to all", cost: "Free", notes: "Also organises regular events and meetups", province: "", city: "", industries: [], format: "" },
-  { id: 86, name: "Startup in Residence", type: "Accelerator", secondaryType: "", url: "https://intergov.startupinresidence.com/", organization: "Provincie Zuid Holland", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 118, name: "Startup Missies", type: "Support Program", secondaryType: "", url: "https://english.rvo.nl/topics/starten-op-buitenlandse-markten/start-ups", organization: "RVO", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 119, name: "Startup Visa Softlanding", type: "Support Program", secondaryType: "", url: "https://www.startupvisa.nl/", organization: "CIC Rotterdam / 42Workspace / ECE", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 120, name: "Student Founder Programme", type: "Support Program", secondaryType: "", url: "https://ecestudents.nl/student-founders-programme/", organization: "ECE", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 180, name: "SuperConnectors", type: "Event", secondaryType: "", url: "https://www.superconnectors.io/#events", organization: "SuperConnectors", access: "Open to all", cost: "Free", notes: "", province: "", city: "The Netherlands", industries: [], format: "" },
-  { id: 61, name: "Techleap", type: "Community / Network", secondaryType: "", url: "https://techleap.nl", organization: "Techleap", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 157, name: "TechSocial", type: "Event", secondaryType: "", url: "https://rotterdamtechsocial.com/", organization: "42Workspace / ECE / Yes!Delft", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 17, name: "The Green Village", type: "Campus / Coworking", secondaryType: "Support Program", url: "https://www.thegreenvillage.org", organization: "The Green Village", access: "Application required", cost: "Free", notes: "Innovation fieldlab at TU Delft for testing sustainable solutions", province: "", city: "", industries: [], format: "" },
-  { id: 66, name: "The Hague & Partners", type: "Support Program", secondaryType: "", url: "https://thehague.com/partners/nl", organization: "The Hague & Partners", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 44, name: "The Hague Tech", type: "Campus / Coworking", secondaryType: "", url: "https://www.thehaguetech.com/", organization: "The Hague Tech", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 45, name: "The Social Hub", type: "Campus / Coworking", secondaryType: "", url: "https://www.thesocialhub.co", organization: "The Social Hub", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 181, name: "The Stack", type: "Campus / Coworking", secondaryType: "", url: "https://thestack.ai/", organization: "The Stack", access: "Open to all", cost: "Paid", notes: "", province: "", city: "Amsterdam", industries: [], format: "" },
-  { id: 46, name: "Titaan / Unknown Spaces", type: "Campus / Coworking", secondaryType: "", url: "https://titaan.unknown-spaces.com/", organization: "Titaan", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 121, name: "TNO Fasttrack", type: "Support Program", secondaryType: "", url: "https://fasttrack.tno.nl/", organization: "TNO", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 122, name: "TNO Tech Transfer", type: "Support Program", secondaryType: "", url: "https://www.tno.nl/en/collaboration/tech-transfer/", organization: "TNO", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 174, name: "TNW Spaces", type: "Campus / Coworking", secondaryType: "", url: "https://tnwspaces.com/", organization: "TNW Spaces", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 15, name: "TU Delft Campus", type: "Campus / Coworking", secondaryType: "", url: "https://www.tudelftcampus.nl", organization: "TU Delft Campus", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 159, name: "TU Delft Impact Contest", type: "Event", secondaryType: "", url: "https://tudelftcontest.nl/", organization: "TU Delft", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 123, name: "TU Delft Startup Voucher Programme", type: "Support Program", secondaryType: "", url: "https://www.tudelftcampus.nl/entrepreneurship/tu-delft-startup-voucher-programme/", organization: "TU Delft", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 62, name: "Unify Energy", type: "Community / Network", secondaryType: "", url: "https://www.unify.energy/community-1", organization: "Unify Energy", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 91, name: "unlock_incubation", type: "Incubator", secondaryType: "", url: "https://plnt.nl/en/programs/unlock-incubation/", organization: "PLNT", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 16, name: "Unmanned Valley", type: "Campus / Coworking", secondaryType: "", url: "https://unmannedvalley.nl/home/", organization: "Unmanned Valley", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 48, name: "Up!Rotterdam", type: "Community / Network", secondaryType: "", url: "http://www.uprotterdam.com/", organization: "Up!Rotterdam", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 160, name: "Upstream Festival", type: "Event", secondaryType: "", url: "https://www.upstreamfestival.com/", organization: "Upstream Festival", access: "Open to all", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 87, name: "US Fasttrack", type: "Accelerator", secondaryType: "", url: "https://scalenl.com/programs/", organization: "ScaleNL", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 170, name: "UtrechtInc", type: "Incubator", secondaryType: "", url: "https://utrechtinc.nl/", organization: "UtrechtInc", access: "Application required", cost: "Free", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 88, name: "Validation Program", type: "Accelerator", secondaryType: "", url: "https://yesdelft.com/services/validation-lab/", organization: "Yes!Delft", access: "Application required", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 63, name: "Voorgoed Agency", type: "Community / Network", secondaryType: "", url: "https://www.voorgoedagency.nl/", organization: "Voorgoed Agency", access: "Open to all", cost: "Free", notes: "Focus on social entrepreneurship in Rotterdam", province: "", city: "", industries: [], format: "" },
-  { id: 47, name: "Workspot", type: "Campus / Coworking", secondaryType: "", url: "https://workspot.nu/", organization: "Workspot", access: "Open to all", cost: "Paid", notes: "", province: "", city: "", industries: [], format: "" },
-  { id: 6, name: "Yes!Delft", type: "Accelerator", secondaryType: "Incubator", url: "https://www.yesdelft.com", organization: "Yes!Delft", access: "Application required", cost: "Paid", notes: "Offers both incubation and acceleration programs", province: "", city: "", industries: [], format: "" },
-];
 
-const PROVINCES = [...new Set(FALLBACK_INITIATIVES.map(i => i.province).filter(Boolean))].sort((a, b) => {
+const PROVINCES = [...new Set(INITIATIVES.map(i => i.province).filter(Boolean))].sort((a, b) => {
   if (a === "Nationwide") return 1;
   if (b === "Nationwide") return -1;
   return a.localeCompare(b);
 });
-// ─── CITY DATA ───────────────────────────────────────────────────────────────
-const CITY_MAP = {
-  1:"Rotterdam", 2:"The Netherlands", 3:"Rotterdam", 4:"The Netherlands", 5:"Amsterdam",
-  6:"Delft", 7:"Rotterdam", 8:"Rotterdam", 9:"Naaldwijk", 10:"Leiden",
-  11:"Delft", 12:"Leiden", 13:"Rotterdam", 14:"Noordwijk", 15:"Delft",
-  16:"Katwijk", 17:"Delft", 18:"Rotterdam", 19:"Delft", 20:"The Hague",
-  21:"Leiden", 22:"Delft", 23:"The Hague", 24:"The Netherlands", 25:"Rotterdam",
-  26:"Zoetermeer", 27:"Dordrecht", 28:"Rotterdam", 29:"Delft", 30:"Rotterdam",
-  31:"Rotterdam", 32:"Rotterdam", 33:"Eindhoven", 34:"Delft", 35:"Schiedam",
-  36:"Delft", 37:"Rotterdam", 38:"Rotterdam", 39:"Rotterdam", 40:"Rotterdam",
-  41:"Delft", 42:"Rotterdam", 43:"Noordwijk", 44:"The Hague", 45:"Rotterdam",
-  46:"Eindhoven", 47:"Rotterdam", 48:"Rotterdam", 49:"The Netherlands", 50:"The Hague",
-  51:"The Netherlands", 52:"Rotterdam", 53:"The Netherlands", 54:"The Netherlands", 55:"The Netherlands",
-  56:"Rotterdam", 57:"The Netherlands", 58:"Rotterdam", 59:"Rotterdam", 60:"Rotterdam",
-  61:"Amsterdam", 62:"The Netherlands", 63:"Rotterdam", 64:"The Hague", 65:"Zoetermeer",
-  66:"The Hague", 67:"Naaldwijk", 68:"Delft", 69:"Delft", 70:"Delft",
-  71:"Rotterdam", 72:"The Netherlands", 73:"The Netherlands", 74:"The Hague", 75:"Naaldwijk",
-  76:"Noordwijk", 77:"Rotterdam", 78:"Rotterdam", 79:"Delft", 80:"Delft",
-  81:"The Netherlands", 82:"The Netherlands", 83:"The Netherlands", 84:"Noordwijk", 85:"Katwijk",
-  86:"The Netherlands", 87:"Amsterdam", 88:"Delft", 89:"Delft", 90:"Noordwijk",
-  91:"Leiden", 92:"The Netherlands", 93:"Delft", 94:"Rotterdam", 95:"Rotterdam",
-  96:"The Netherlands", 97:"Leiden", 98:"The Netherlands", 99:"Rotterdam", 100:"Rotterdam",
-  101:"Rotterdam", 102:"Rotterdam", 103:"The Netherlands", 104:"Rotterdam", 105:"The Netherlands",
-  106:"Noordwijk", 107:"Rotterdam", 108:"Rotterdam", 109:"Delft", 110:"Rotterdam",
-  111:"The Hague", 112:"Rotterdam", 113:"Rotterdam", 114:"The Netherlands", 115:"The Netherlands",
-  116:"Leiden", 117:"Rotterdam", 118:"The Netherlands", 119:"Rotterdam", 120:"Rotterdam",
-  121:"The Netherlands", 122:"The Netherlands", 123:"Delft", 124:"The Netherlands", 125:"Delft",
-  126:"The Netherlands", 127:"Rotterdam", 128:"The Netherlands", 129:"Rotterdam", 130:"Rotterdam",
-  131:"Rotterdam", 132:"Rotterdam", 133:"Rotterdam", 134:"Rotterdam", 135:"Delft",
-  136:"The Hague", 137:"Rotterdam", 138:"Eindhoven", 139:"Rotterdam", 140:"Rotterdam",
-  141:"Naaldwijk", 142:"The Netherlands", 143:"The Hague", 144:"Rotterdam", 145:"Rotterdam",
-  146:"Rotterdam", 147:"Noordwijk", 148:"Noordwijk", 149:"Rotterdam", 150:"Eindhoven",
-  151:"Leiden", 152:"Delft", 153:"Delft", 154:"Rotterdam", 155:"Delft",
-  156:"Delft", 157:"Rotterdam", 158:"Rotterdam", 159:"Delft", 160:"Rotterdam",
-  161:"Delft", 162:"Amsterdam", 163:"Rotterdam", 164:"Amsterdam", 165:"Amsterdam",
-  166:"Enschede", 167:"The Netherlands", 168:"Amsterdam", 169:"Amsterdam",
-  170:"Utrecht", 171:"Amsterdam", 172:"Breda", 173:"Amsterdam", 174:"Amsterdam", 175:"Utrecht",
-  176:"Groningen", 177:"Amsterdam", 178:"Amsterdam", 179:"The Netherlands",
-};
 
-const getCity = (initiative) => CITY_MAP[initiative.id] || initiative.city || "";
+const getCity = (initiative) => initiative.city || "";
 
-const CITIES = [...new Set(FALLBACK_INITIATIVES.map(i => CITY_MAP[i.id] || i.city).filter(Boolean))].sort((a, b) => {
+const CITIES = [...new Set(INITIATIVES.map(i => i.city).filter(Boolean))].sort((a, b) => {
   if (a === "The Netherlands") return 1;
   if (b === "The Netherlands") return -1;
   return a.localeCompare(b);
 });
-const ALL_INDUSTRIES = [...new Set(FALLBACK_INITIATIVES.flatMap(i => i.industries).filter(Boolean))].sort();
-const TYPES = [...new Set(FALLBACK_INITIATIVES.map(i => i.type))].sort();
-const FORMATS = [...new Set(FALLBACK_INITIATIVES.map(i => i.format).filter(Boolean))].sort();
+const ALL_INDUSTRIES = [...new Set(INITIATIVES.flatMap(i => i.industries).filter(Boolean))].sort();
+const TYPES = [...new Set(INITIATIVES.map(i => i.type))].sort();
+const FORMATS = [...new Set(INITIATIVES.map(i => i.format).filter(Boolean))].sort();
 const ACCESS_OPTIONS = ["Open to all", "Application required"];
 const COST_OPTIONS = ["Free", "Paid"];
 
@@ -749,23 +548,156 @@ function AboutPage({ onNavigate }) {
 }
 
 function SubmitPage() {
+  const EMPTY = {
+    initiative_name: "", url: "", type: "", secondary_type: "",
+    organization: "", city: "", province: "", notes: "",
+    submitter_name: "", submitter_email: "", website_url: "",
+  };
+  const [form, setForm] = useState(EMPTY);
+  const [state, setState] = useState("idle"); // idle | sending | sent | error
+  const [error, setError] = useState("");
+
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setState("sending");
+    setError("");
+    try {
+      const res = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Something went wrong.");
+      setState("sent");
+      setForm(EMPTY);
+    } catch (err) {
+      setError(err.message || "Something went wrong.");
+      setState("error");
+    }
+  };
+
+  const label = { display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 };
+  const input = {
+    width: "100%", padding: "10px 12px", fontSize: 14, fontFamily: "inherit",
+    color: "#0f172a", background: "#fff", border: "1px solid #d7dde6",
+    borderRadius: 8, boxSizing: "border-box",
+  };
+  const field = { marginBottom: 18 };
+  const row = { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 };
+
+  if (state === "sent") {
+    return (
+      <div style={{ maxWidth: 700, margin: "0 auto", padding: "48px 24px 80px" }}>
+        <h1 style={{ fontSize: 28, fontWeight: 700, color: "#0f172a", marginBottom: 12 }}>Thanks — got it</h1>
+        <p style={{ fontSize: 15, color: "#475569", lineHeight: 1.7, marginBottom: 24 }}>
+          Your submission is in the queue. We review new initiatives weekly, and it will appear
+          in the directory once it has been checked.
+        </p>
+        <button
+          onClick={() => setState("idle")}
+          style={{ ...input, width: "auto", cursor: "pointer", fontWeight: 600, background: "#f6f8fb" }}
+        >
+          Submit another
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div style={{ maxWidth: 700, margin: "0 auto", padding: "48px 24px 80px" }}>
       <h1 style={{ fontSize: 28, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>Submit an initiative</h1>
       <p style={{ fontSize: 15, color: "#475569", lineHeight: 1.7, marginBottom: 32 }}>
-        Know of a founder initiative that should be in our directory? Fill out the form below and we'll review your submission within a week.
+        Know of a founder initiative that should be in the directory? Tell us about it below.
+        We review submissions weekly.
       </p>
-      <iframe
-        src="https://docs.google.com/forms/d/e/1FAIpQLSd00Qb5-9ucZdHMtpWd4EBo9Vm1yv-QtbHxxqmGtgM5ycyorQ/viewform?embedded=true"
-        width="100%"
-        height="900"
-        frameBorder="0"
-        marginHeight="0"
-        marginWidth="0"
-        style={{ borderRadius: 12, border: "1px solid #e8ecf2" }}
-      >
-        Loading…
-      </iframe>
+
+      <form onSubmit={submit}>
+        <div style={field}>
+          <label style={label} htmlFor="initiative_name">Name of the initiative *</label>
+          <input id="initiative_name" style={input} value={form.initiative_name}
+                 onChange={set("initiative_name")} required maxLength={200} />
+        </div>
+
+        <div style={field}>
+          <label style={label} htmlFor="url">Website *</label>
+          <input id="url" style={input} type="url" placeholder="https://" value={form.url}
+                 onChange={set("url")} required maxLength={300} />
+        </div>
+
+        <div style={row}>
+          <div style={field}>
+            <label style={label} htmlFor="type">Type *</label>
+            <select id="type" style={input} value={form.type} onChange={set("type")} required>
+              <option value="">Choose one…</option>
+              {TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </div>
+          <div style={field}>
+            <label style={label} htmlFor="organization">Run by</label>
+            <input id="organization" style={input} value={form.organization}
+                   onChange={set("organization")} maxLength={200} />
+          </div>
+        </div>
+
+        <div style={row}>
+          <div style={field}>
+            <label style={label} htmlFor="city">City</label>
+            <input id="city" style={input} value={form.city} onChange={set("city")} maxLength={100} />
+          </div>
+          <div style={field}>
+            <label style={label} htmlFor="province">Province</label>
+            <select id="province" style={input} value={form.province} onChange={set("province")}>
+              <option value="">Choose one…</option>
+              {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div style={field}>
+          <label style={label} htmlFor="notes">What does it offer founders?</label>
+          <textarea id="notes" style={{ ...input, minHeight: 90, resize: "vertical" }}
+                    value={form.notes} onChange={set("notes")} maxLength={1000} />
+        </div>
+
+        <div style={{ height: 1, background: "#e8ecf2", margin: "28px 0" }} />
+
+        <div style={row}>
+          <div style={field}>
+            <label style={label} htmlFor="submitter_name">Your name *</label>
+            <input id="submitter_name" style={input} value={form.submitter_name}
+                   onChange={set("submitter_name")} required maxLength={120} />
+          </div>
+          <div style={field}>
+            <label style={label} htmlFor="submitter_email">Your email *</label>
+            <input id="submitter_email" style={input} type="email" value={form.submitter_email}
+                   onChange={set("submitter_email")} required maxLength={200} />
+          </div>
+        </div>
+
+        {/* Honeypot — hidden from people, catches bots. */}
+        <div style={{ position: "absolute", left: "-9999px" }} aria-hidden="true">
+          <label htmlFor="website_url">Leave this blank</label>
+          <input id="website_url" tabIndex={-1} autoComplete="off"
+                 value={form.website_url} onChange={set("website_url")} />
+        </div>
+
+        {error && (
+          <p style={{ fontSize: 14, color: "#b42318", marginBottom: 16 }}>{error}</p>
+        )}
+
+        <button type="submit" disabled={state === "sending"}
+                style={{
+                  padding: "12px 24px", fontSize: 15, fontWeight: 600, fontFamily: "inherit",
+                  color: "#fff", background: state === "sending" ? "#94a3b8" : "#4f6df5",
+                  border: "none", borderRadius: 8,
+                  cursor: state === "sending" ? "default" : "pointer",
+                }}>
+          {state === "sending" ? "Sending…" : "Submit initiative"}
+        </button>
+      </form>
     </div>
   );
 }
@@ -775,18 +707,8 @@ function SubmitPage() {
 export default function App() {
   const [page, setPage] = useState("home");
   const [directoryFilters, setDirectoryFilters] = useState({});
-  const [initiatives, setInitiatives] = useState(FALLBACK_INITIATIVES);
+  const initiatives = INITIATIVES;
 
-  useEffect(() => {
-    if (!supabase) return;
-    supabase
-      .from("initiatives")
-      .select("*")
-      .order("name")
-      .then(({ data, error }) => {
-        if (!error && data && data.length > 0) setInitiatives(data);
-      });
-  }, []);
 
   const navigate = (p, filters) => {
     setPage(p);
