@@ -517,9 +517,9 @@ function DirectoryPage({ initialFilters }) {
 function AboutPage({ onNavigate }) {
   return (
     <div style={{ maxWidth: 680, margin: "0 auto", padding: "48px 24px 80px" }}>
-      <h1 style={{ fontSize: 32, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>About FounderHub NL</h1>
+      <h1 style={{ fontSize: 32, fontWeight: 700, color: "#0f172a", marginBottom: 8 }}>About Founders Lift</h1>
       <p style={{ fontSize: 16, color: "#475569", lineHeight: 1.7, marginBottom: 24 }}>
-        The Dutch startup ecosystem is thriving, but finding the right community, event, or program can be overwhelming. FounderHub NL brings together every founder initiative in the Netherlands into one searchable directory.
+        The Dutch startup ecosystem is thriving, but finding the right community, event, or program can be overwhelming. Founders Lift brings together every founder initiative in the Netherlands into one searchable directory.
       </p>
       <h2 style={{ fontSize: 22, fontWeight: 600, color: "#0f172a", marginBottom: 8 }}>What we include</h2>
       <p style={{ fontSize: 15, color: "#475569", lineHeight: 1.7, marginBottom: 24 }}>
@@ -742,7 +742,7 @@ export default function App() {
             fontSize: 17, fontWeight: 700, color: "#0f172a", letterSpacing: "-0.01em",
             display: "flex", alignItems: "center", gap: 6,
           }}>
-            <span style={{ fontSize: 13 }}>🇳🇱</span> FounderHub NL
+            <span style={{ fontSize: 13 }}>🇳🇱</span> Founders Lift Founders
           </button>
           <div style={{ display: "flex", gap: 24 }}>
             <button onClick={() => navigate("home")} style={navLinkStyle(page === "home")}>Home</button>
@@ -760,7 +760,7 @@ export default function App() {
 
       <footer style={{ background: "#1e293b", padding: "40px 24px", textAlign: "center" }}>
         <p style={{ fontSize: 14, color: "#94a3b8", margin: "0 0 8px" }}>
-          FounderHub NL — Connecting Dutch founders
+          Founders Lift — Connecting Dutch founders
         </p>
         <p style={{ fontSize: 12, color: "#64748b", margin: 0 }}>
           {initiatives.length} initiatives and counting. Data sourced from public ecosystem databases and organization websites.
