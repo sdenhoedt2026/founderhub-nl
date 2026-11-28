@@ -238,9 +238,9 @@ function InitiativeCard({ initiative }) {
             ))}
           </div>
         )}
-        {initiative.notes ? (
+        {(initiative.description || initiative.notes) ? (
           <p style={{ fontSize: 13.5, color: "#475569", lineHeight: 1.6, margin: 0, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-            {initiative.notes}
+            {initiative.description || initiative.notes}
           </p>
         ) : null}
       </div>
