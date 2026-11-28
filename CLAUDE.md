@@ -128,6 +128,47 @@ If there is nothing to do — no issues, no dead links, no descriptions
 left — do not open an empty PR and do not notify. Silence is the correct
 output for a quiet week.
 
+## Weekly discovery
+
+Runs as a separate scheduled task every Saturday, two days before the
+review. It finds initiatives the directory is missing and files them as
+`submission` issues, so Monday's review screens them through exactly the
+same pipeline as public submissions. Discovery itself never edits
+`data/initiatives.json`, never opens a PR, and never notifies Sander —
+Monday's digest is the single weekly touchpoint.
+
+Rotate the focus each run so coverage broadens instead of deepening where
+it is already strong. Use the ISO week number modulo 6 to pick:
+
+0. Noord-Holland — Amsterdam, Haarlem, Hilversum
+1. Noord-Brabant and Limburg — Eindhoven, Tilburg, Maastricht
+2. The north and east — Groningen, Enschede, Zwolle, Nijmegen, Arnhem
+3. Utrecht and Gelderland — Utrecht, Amersfoort, Wageningen
+4. Nationwide programmes, funds and recurring events
+5. Zuid-Holland — the existing core, for anything new
+
+For each run, aim for five to ten solid candidates. Search for
+accelerators, incubators, campuses, founder communities, support
+programmes and recurring events in that focus area. University and
+regional development agency pages, the ROMs, and ecosystem newsletters
+are good starting points.
+
+Before filing a candidate:
+- Check it is not already in `data/initiatives.json`, by name and by URL.
+- Check it is not in `data/_orphaned-records.json`, which Sander has
+  already judged defunct.
+- Check it is current. An initiative whose last activity was years ago
+  is exactly what this directory should not accumulate.
+- Check it is a founder-facing initiative, not a consultancy, a venture
+  fund with no programme, or a corporate innovation department.
+
+File each as a GitHub issue labelled `submission`, in the same table
+format `api/submissions.js` produces, with `Submitted by` set to
+`Weekly discovery (automated)`. Include the source you found it through
+so Monday's run can verify it quickly.
+
+If a run finds nothing new worth filing, file nothing and stay silent.
+
 ## Coverage, and what the site claims
 
 105 of 159 records are Zuid-Holland; Noord-Holland has 14 and most other
