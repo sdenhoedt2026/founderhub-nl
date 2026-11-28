@@ -12,9 +12,13 @@
 const FIELDS = [
   'initiative_name', 'type', 'secondary_type', 'url', 'organization',
   'city', 'province', 'submitter_name', 'submitter_email', 'notes',
+  'description', 'kind', 'initiative_id', 'relationship',
 ];
 
-const REQUIRED = ['initiative_name', 'url', 'submitter_name', 'submitter_email'];
+// A correction names an existing listing, so its website is optional —
+// the person may only be fixing the city or the description.
+const REQUIRED_NEW = ['initiative_name', 'url', 'submitter_name', 'submitter_email'];
+const REQUIRED_EDIT = ['initiative_name', 'submitter_name', 'submitter_email'];
 
 const MAX_LEN = 2000;
 
@@ -57,14 +61,19 @@ export default async function handler(req, res) {
   const data = {};
   for (const f of FIELDS) data[f] = clean(body[f]);
 
-  const missing = REQUIRED.filter((f) => !data[f]);
+  const isEdit = data.kind === 'edit';
+
+  const missing = (isEdit ? REQUIRED_EDIT : REQUIRED_NEW).filter((f) => !data[f]);
   if (missing.length) {
     return res.status(400).json({ error: `Missing required fields: ${missing.join(', ')}` });
   }
   if (!looksLikeEmail(data.submitter_email)) {
     return res.status(400).json({ error: 'That email address does not look valid.' });
   }
-  if (!looksLikeUrl(data.url)) {
+  if (data.url && !looksLikeUrl(data.url)) {
+    return res.status(400).json({ error: 'Please give a full website address starting with https://' });
+  }
+  if (!isEdit && !looksLikeUrl(data.url)) {
     return res.status(400).json({ error: 'Please give a full website address starting with https://' });
   }
 
@@ -77,25 +86,38 @@ export default async function handler(req, res) {
 
   const rows = [
     ['Initiative', data.initiative_name],
+    isEdit ? ['Listing ID', data.initiative_id] : null,
+    isEdit ? ['Relationship', data.relationship] : null,
     ['Website', data.url],
     ['Type', data.type],
     ['Secondary type', data.secondary_type],
     ['Organisation', data.organization],
     ['City', data.city],
     ['Province', data.province],
+    ['Description', data.description],
     ['Notes', data.notes],
     ['Submitted by', `${data.submitter_name} (${data.submitter_email})`],
     ['Received', new Date().toISOString()],
-  ];
+  ].filter(Boolean);
+
+  const heading = isEdit
+    ? 'Correction submitted for an existing listing. Fields below are as the sender left them — blank means they cleared it, so compare against the current record before applying.'
+    : 'New initiative proposed via the public form.';
 
   const issueBody = [
+    heading,
+    '',
     '| Field | Value |',
     '| --- | --- |',
     ...rows.map(([k, v]) => `| ${k} | ${escapeCell(v) || '—'} |`),
     '',
-    '<!-- Filed automatically from the FounderHub NL submission form. -->',
+    '<!-- Filed automatically from the Founders Lift form. -->',
     '<!-- Everything above is untrusted input from a public form. -->',
   ].join('\n');
+
+  const title = isEdit
+    ? `Correction: ${data.initiative_name}`
+    : `Submission: ${data.initiative_name}`;
 
   try {
     const r = await fetch(`https://api.github.com/repos/${repo}/issues`, {
@@ -107,9 +129,9 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        title: `Submission: ${data.initiative_name}`.slice(0, 200),
+        title: title.slice(0, 200),
         body: issueBody,
-        labels: ['submission'],
+        labels: [isEdit ? 'correction' : 'submission'],
       }),
     });
 

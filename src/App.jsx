@@ -170,12 +170,202 @@ function FilterDropdown({ icon: Icon, options, value, onChange, placeholder }) {
   );
 }
 
+function ClaimEditModal({ initiative, onClose }) {
+  const [form, setForm] = useState({
+    kind: "edit",
+    initiative_id: String(initiative.id),
+    initiative_name: initiative.name || "",
+    url: initiative.url || "",
+    type: initiative.type || "",
+    organization: initiative.organization || "",
+    city: initiative.city || "",
+    province: initiative.province || "",
+    description: initiative.description || "",
+    relationship: "",
+    notes: "",
+    submitter_name: "",
+    submitter_email: "",
+    website_url: "",
+  });
+  const [state, setState] = useState("idle");
+  const [error, setError] = useState("");
+
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setState("sending"); setError("");
+    try {
+      const res = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Something went wrong.");
+      setState("sent");
+    } catch (err) {
+      setError(err.message || "Something went wrong."); setState("error");
+    }
+  };
+
+  const label = { display: "block", fontSize: 12.5, fontWeight: 600, color: "#334155", marginBottom: 5 };
+  const input = {
+    width: "100%", padding: "9px 11px", fontSize: 14, fontFamily: "inherit",
+    color: "#0f172a", background: "#fff", border: "1px solid #d7dde6",
+    borderRadius: 8, boxSizing: "border-box",
+  };
+  const field = { marginBottom: 14 };
+  const row = { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 };
+
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: "fixed", inset: 0, background: "rgba(15,23,42,0.55)",
+        display: "flex", alignItems: "flex-start", justifyContent: "center",
+        padding: "40px 16px", zIndex: 1000, overflowY: "auto",
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: "white", borderRadius: 16, maxWidth: 560, width: "100%",
+          padding: "28px 28px 32px", position: "relative",
+          boxShadow: "0 20px 60px rgba(0,0,0,0.25)",
+        }}
+      >
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          style={{
+            position: "absolute", top: 16, right: 16, background: "none",
+            border: "none", cursor: "pointer", color: "#94a3b8", padding: 4, lineHeight: 0,
+          }}
+        >
+          <X size={20} />
+        </button>
+
+        {state === "sent" ? (
+          <div style={{ padding: "8px 0" }}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: "#0f172a", margin: "0 0 10px" }}>
+              Thanks — that's in the queue
+            </h2>
+            <p style={{ fontSize: 14.5, color: "#475569", lineHeight: 1.7, margin: "0 0 20px" }}>
+              We review corrections weekly and will update the listing for {initiative.name}.
+            </p>
+            <button onClick={onClose} style={{ ...input, width: "auto", cursor: "pointer", fontWeight: 600, background: "#f6f8fb" }}>
+              Close
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={submit}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: "#0f172a", margin: "0 0 6px", paddingRight: 28 }}>
+              Claim or correct this listing
+            </h2>
+            <p style={{ fontSize: 14, color: "#64748b", lineHeight: 1.6, margin: "0 0 20px" }}>
+              Everything below is what we currently show for <strong>{initiative.name}</strong>.
+              Change whatever is wrong or out of date.
+            </p>
+
+            <div style={field}>
+              <label style={label} htmlFor="ce_name">Name</label>
+              <input id="ce_name" style={input} value={form.initiative_name} onChange={set("initiative_name")} required maxLength={200} />
+            </div>
+
+            <div style={field}>
+              <label style={label} htmlFor="ce_url">Website</label>
+              <input id="ce_url" style={input} value={form.url} onChange={set("url")} maxLength={300} />
+            </div>
+
+            <div style={row}>
+              <div style={field}>
+                <label style={label} htmlFor="ce_type">Type</label>
+                <select id="ce_type" style={input} value={form.type} onChange={set("type")}>
+                  <option value="">—</option>
+                  {TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </div>
+              <div style={field}>
+                <label style={label} htmlFor="ce_org">Run by</label>
+                <input id="ce_org" style={input} value={form.organization} onChange={set("organization")} maxLength={200} />
+              </div>
+            </div>
+
+            <div style={row}>
+              <div style={field}>
+                <label style={label} htmlFor="ce_city">City</label>
+                <input id="ce_city" style={input} value={form.city} onChange={set("city")} maxLength={100} />
+              </div>
+              <div style={field}>
+                <label style={label} htmlFor="ce_prov">Province</label>
+                <select id="ce_prov" style={input} value={form.province} onChange={set("province")}>
+                  <option value="">—</option>
+                  {PROVINCES.map((pr) => <option key={pr} value={pr}>{pr}</option>)}
+                </select>
+              </div>
+            </div>
+
+            <div style={field}>
+              <label style={label} htmlFor="ce_desc">Description</label>
+              <textarea id="ce_desc" style={{ ...input, minHeight: 80, resize: "vertical" }}
+                        value={form.description} onChange={set("description")} maxLength={600}
+                        placeholder="One or two sentences on what this offers founders." />
+            </div>
+
+            <div style={{ height: 1, background: "#e8ecf2", margin: "20px 0" }} />
+
+            <div style={field}>
+              <label style={label} htmlFor="ce_rel">Your connection to it</label>
+              <select id="ce_rel" style={input} value={form.relationship} onChange={set("relationship")} required>
+                <option value="">Choose one…</option>
+                <option value="I run or work for this initiative">I run or work for this initiative</option>
+                <option value="I have taken part in it">I have taken part in it</option>
+                <option value="I just spotted something wrong">I just spotted something wrong</option>
+              </select>
+            </div>
+
+            <div style={row}>
+              <div style={field}>
+                <label style={label} htmlFor="ce_sname">Your name *</label>
+                <input id="ce_sname" style={input} value={form.submitter_name} onChange={set("submitter_name")} required maxLength={120} />
+              </div>
+              <div style={field}>
+                <label style={label} htmlFor="ce_semail">Your email *</label>
+                <input id="ce_semail" style={input} type="email" value={form.submitter_email} onChange={set("submitter_email")} required maxLength={200} />
+              </div>
+            </div>
+
+            <div style={{ position: "absolute", left: "-9999px" }} aria-hidden="true">
+              <label htmlFor="ce_hp">Leave this blank</label>
+              <input id="ce_hp" tabIndex={-1} autoComplete="off" value={form.website_url} onChange={set("website_url")} />
+            </div>
+
+            {error && <p style={{ fontSize: 13.5, color: "#b42318", margin: "0 0 14px" }}>{error}</p>}
+
+            <button type="submit" disabled={state === "sending"}
+              style={{
+                padding: "11px 24px", fontSize: 15, fontWeight: 600, fontFamily: "inherit",
+                color: "#fff", background: state === "sending" ? "#94a3b8" : "#4f6df5",
+                border: "none", borderRadius: 10,
+                cursor: state === "sending" ? "default" : "pointer",
+              }}>
+              {state === "sending" ? "Sending…" : "Send correction"}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function InitiativeCard({ initiative }) {
   const config = TYPE_CONFIG[initiative.type] || { icon: Globe, color: "#64748b", bg: "#f1f5f9" };
   const TypeIcon = config.icon;
   const accessColor = initiative.access === "Open to all" ? "#10b981" : "#f59e0b";
   const accessBg = initiative.access === "Open to all" ? "#d1fae5" : "#fef3c7";
   const industryTags = INDUSTRY_TAGS[initiative.id] || initiative.industries || [];
+  const [editing, setEditing] = useState(false);
 
   const inner = (
     <div style={{
@@ -256,15 +446,32 @@ function InitiativeCard({ initiative }) {
           )}
           {initiative.url && <ExternalLink size={14} style={{ color: "#94a3b8" }} />}
         </div>
+        <button
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEditing(true); }}
+          style={{
+            marginTop: 10, background: "none", border: "none", padding: 0,
+            fontSize: 12, fontFamily: "inherit", color: "#94a3b8",
+            cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 2,
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = "#4f6df5")}
+          onMouseLeave={(e) => (e.currentTarget.style.color = "#94a3b8")}
+        >
+          Claim or correct this listing
+        </button>
       </div>
     </div>
   );
 
-  if (!initiative.url) return <div style={{ height: "100%" }}>{inner}</div>;
+  const modal = editing ? <ClaimEditModal initiative={initiative} onClose={() => setEditing(false)} /> : null;
+
+  if (!initiative.url) return <div style={{ height: "100%" }}>{inner}{modal}</div>;
   return (
-    <a href={initiative.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", color: "inherit", display: "block", height: "100%" }}>
-      {inner}
-    </a>
+    <>
+      <a href={initiative.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", color: "inherit", display: "block", height: "100%" }}>
+        {inner}
+      </a>
+      {modal}
+    </>
   );
 }
 
