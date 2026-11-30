@@ -121,3 +121,53 @@ Track of all requested additions, removals, and edits to initiatives.
 | Apollo14 | City corrected from Rotterdam to The Hague |
 
 ---
+
+## 2026-11-30 (weekly review)
+
+No submission or correction issues were open this week.
+
+### Changed
+| Name | Change |
+|------|--------|
+| The Green Village | URL updated to thegreenvillage.tudelftcampus.nl; thegreenvillage.org now only redirects |
+| Unmanned Valley | URL updated to www.unmannedvalley.nl/en/; the /home/ path is no longer indexed |
+| Caballerofabriek | URL updated to cabfab.nl, which caballerofabriek.nl redirects to |
+| unlock_incubation | URL path corrected to plnt.nl/en/programmas/unlock_-incubation/ |
+| Startup Amsterdam | URL updated to iamsterdam.com/en/business/startupamsterdam |
+| TNW Spaces | URL updated to thenextweb.com/spaces; tnwspaces.com no longer responds |
+| Biotech Training Facility | Description added |
+| Buccaneer Delft | Description added |
+| Caballerofabriek | Description added |
+| Dutch Innovation Factory | Description added |
+| Erasmus University Challenge | Description added |
+| Forward Incubator | Description added |
+| Groothandelsgebouw | Description added |
+| Hortiheroes | Description added |
+| iTanks | Description added |
+| North Sea Farmers | Description added |
+| Philips Innovation Award | Description added |
+| Rotterdam Square | Description added |
+| Startup Amsterdam | Description added |
+| The Social Hub | Description added |
+| TNW Spaces | Description added |
+| TU Delft Impact Contest | Description added |
+| unlock_incubation | Description added |
+
+### Flagged for Sander, not changed
+| Name | Issue |
+|------|--------|
+| Circular Factory | circular-factory.com is not indexed and the programme shows no activity since September 2023 |
+| Mobility Lab | Site loads but pages are empty; no activity traceable since August 2023 |
+| Apollo14 | apollo14.nl redirects to an unrelated company page on impactcity.nl; no dated activity since mid-2025 |
+| Rotterdam Science Tower | Domain dead; Erasmus Centre for Entrepreneurship has moved out; building now let by Kadans |
+| Groothandelsgebouw | groothandelsgebouw.nl is not indexed; building itself is active under Jamestown |
+| Forward Incubator | Site describes it as Amsterdam-based with a Rotterdam office; listed as Rotterdam |
+| Philips Innovation Award | Finals are in Rotterdam, not Eindhoven as listed |
+| Dutch Innovation Factory | Listed URL points at the Dutch Innovation Community site, not the Factory |
+| North Sea Farmers | Site now presents as the European Seaweed Association |
+| Climate Tech Scale-up Support, Hydrogen Innovation Community Events | `url` field is empty |
+
+### Links verified
+Records with `id` 1–22 (22 URLs) were checked this run. Next run should continue from `id` 23.
+
+---
