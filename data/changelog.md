@@ -171,3 +171,60 @@ No submission or correction issues were open this week.
 Records with `id` 1–22 (22 URLs) were checked this run. Next run should continue from `id` 23.
 
 ---
+
+## 2026-12-07 (weekly review)
+
+Seven `submission` issues from the 5 December discovery run were screened; five were added, two left for Sander.
+
+### Added
+| Name | Type | City | URL |
+|------|------|------|-----|
+| Pivot Park Incubator | Incubator + Campus / Coworking | Oss | https://www.pivotpark.com/incubator/ |
+| Automotive Campus | Campus / Coworking + Incubator | Helmond | https://www.automotivecampus.com/en/companies/starten-en-groeien |
+| IQONIC | Incubator + Support Program | Tilburg | https://www.tilburguniversity.edu/iqonic |
+| Fontys Centre for Entrepreneurship | Support Program | Eindhoven | https://www.fontys.nl/en/About-Fontys/Fontys-Centre-for-Entrepreneurship.htm |
+| CEI Maastricht | Support Program + Incubator | Maastricht | https://www.ceimaastricht.nl/ |
+
+### Changed
+| Name | Change |
+|------|--------|
+| NEXT Delft | URL updated to nextdelft.com; www.nextdelft.nl is no longer indexed |
+| Plant One | URL updated to plantone-rotterdam.nl; plantone.nl is no longer indexed |
+| Robohouse (TU Delft) | URL updated to robohouse.tudelftcampus.nl, which robohouse.nl 302s to |
+| Ready to Start | URL path corrected to plnt.nl/en/programmas/ready-to-start/ |
+| TU Delft Startup Voucher Programme | URL updated to the tudelft.nl funding page the old campus path 302s to |
+| Campus@Sea | Description added |
+| Green Chemistry Accelerator | Description added |
+| Ignition Programme | Description added |
+| Impact Studio | Description added |
+| Katoenhuis | Description added |
+| Market Readiness Program | Description added |
+| Microlab | Description added |
+| Plant One | Description added |
+| Ready to Start | Description added |
+| Soft Landing | Description added |
+| Student Founder Programme | Description added |
+| TNO Tech Transfer | Description added |
+| TU Delft Startup Voucher Programme | Description added |
+| Validation Program | Description added |
+
+### Flagged for Sander, not changed
+| Name | Issue |
+|------|--------|
+| Braventure (issue #3) | Site is live and the alliance is active, but braventure.nl refused two fetches (robots.txt unreachable) and the city is unconfirmed; the EUR 10M coverage cited in the issue dates from 2018 |
+| Starters Centrum Limburg (issue #9) | Serves general new-business starters rather than startups; scope decision for Sander |
+| ONS Schiedam | onsschiedam.nl is not indexed and no third-party page cites a site; the ONS Building continues with Co-Office running the coworking |
+| Progress Bar | progressbar.nl is not indexed; only undated aggregator listings for Bierstraat 123C; too thin to call either way |
+| ESA Technology Broker NL | SBIC's own programme page describes it in the past tense, managed 2022–2025 |
+| Globaliser Program | dutchbasecamp.org 302s to baceglobal.org; DutchBasecamp has rebranded to B/ACE Global, so the `organization` field is now out of date |
+| TNO Tech Transfer | Programme is now branded TNO Ventures; name kept as listed |
+| Campus@Sea | Based at Hellingweg 9c in Scheveningen, The Hague; listed as city "The Netherlands" / province "Nationwide" |
+| Microlab | Listed as Eindhoven; Rotterdam is the larger of its two sites |
+| Rotterdam Science Tower, Groothandelsgebouw | Previous run's findings re-confirmed, unchanged |
+| House of Quantum | Site is live and indexed but refused both read attempts; content not actually verified this run |
+| Dutch Innovation Factory | Previous run's URL mismatch still open |
+
+### Links verified
+Records with `id` 23–42 (19 URLs) were checked this run. Next run should continue from `id` 43.
+
+---
