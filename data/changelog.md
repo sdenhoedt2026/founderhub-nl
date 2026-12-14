@@ -228,3 +228,56 @@ Seven `submission` issues from the 5 December discovery run were screened; five 
 Records with `id` 23–42 (19 URLs) were checked this run. Next run should continue from `id` 43.
 
 ---
+
+## 2026-12-14 (weekly review)
+
+Seven `submission` issues from the 12 December discovery run were screened; five were added and two left for Sander, alongside `#3` and `#9` still open from previous runs. No `correction` issues were open.
+
+### Added
+| Name | Type | City | URL |
+|------|------|------|-----|
+| Briskr | Community / Network + Support Program | Nijmegen | https://briskr.nl |
+| Connectr | Campus / Coworking + Community / Network | Arnhem | https://www.connectr.nu |
+| High Tech Factory | Campus / Coworking | Enschede | https://hightechfactory.com/en/ |
+| Innokite | Incubator | Groningen | https://www.innokite.nl |
+| The Launch (Radboud University) | Incubator + Support Program | Nijmegen | https://www.ru.nl/en/departments/knowledge-transfer/the-launch |
+
+### Changed
+| Name | Change |
+|------|--------|
+| Titaan / Unknown Spaces | City corrected from Eindhoven to The Hague (Saturnusstraat 95) and province to Zuid-Holland; URL updated to unknowncampus.com/titaan, which the old address 302s to; organisation updated to Unknown Campus |
+| AI Validation & Acceleration | Description added |
+| bwise | Description added |
+| Crossroads | Description added |
+| European Scaleup Institute | Description added |
+| Founded in the North | Description added |
+| Maritime Accelerator | Description added |
+| Mr Green Offices | Description added |
+| NL Space Week | Description added |
+| NL Startup Competition | Description added |
+| Planet B.io Community Program | Description added |
+| PLNT Festival | Description added |
+| Protein Port | Description added |
+| ScaleBooster | Description added |
+| Start Up & Lift Off | Description added |
+| Startup Visa Softlanding | Description added |
+| Titaan / Unknown Spaces | Description added |
+
+### Flagged for Sander, not changed
+| Name | Issue |
+|------|--------|
+| Braventure (issue #3) | braventure.nl refused a third and fourth fetch (robots.txt unreachable), so its own site still cannot be read from here; its programmes run at The Gate in Eindhoven and at Tilburg University, so it has no single seat. Needs a city, or a convention for province-wide initiatives |
+| Starters Centrum Limburg (issue #9) | Serves general new-business starters rather than startups; scope decision for Sander, unchanged from last run |
+| Kennispoort Regio Zwolle (issue #15) | Site never mentions startups; serves SMEs, large companies and family businesses across Regio Zwolle. Same scope question as #9 |
+| Startclub Arnhem (issue #17) | Club for starting entrepreneurs of every kind — its own page names a sandwich shop, a coach and an illustrator. Same scope question as #9 |
+| Up!Rotterdam | www.uprotterdam.com does not appear in the index at all; the jobs. and podcast. subdomains are live and Rotterdam Innovation City still describes Up!Rotterdam as running the regional networks. Likely a dead root domain behind a living brand |
+| North Sea Farmers | Site is live but now titles every page "European Seaweed Association"; the rename flagged on 30 November is now visible site-wide |
+| The Hague Tech | URL fine; the site announces a relocation to the Central Innovation District, so the address will change |
+| Amsterdam Tech Week | Description still empty: amstechweek.com serves only a metadata stub giving "16–19 June" with no year |
+| ScaleBooster | The `notes` field cites the ELITE accelerator; the current site does not mention ELITE and its last edition started March 2025 |
+| Innokite (issue #16) | Added, but note it occupies the ground of Business Generator Groningen and RUG Ventures, both in `_orphaned-records.json`. Innokite itself is a distinct, current entity and is one of Founded in the North's programmes |
+
+### Links verified
+Records with `id` 43–64 (20 URLs) were checked this run. Next run should continue from `id` 65.
+
+---
