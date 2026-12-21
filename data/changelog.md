@@ -281,3 +281,84 @@ Seven `submission` issues from the 12 December discovery run were screened; five
 Records with `id` 43–64 (20 URLs) were checked this run. Next run should continue from `id` 65.
 
 ---
+
+## 2026-12-21 (weekly review)
+
+Nine `submission` issues from the 19 December discovery run were screened; eight
+were added and one held back. One `correction` issue was applied in amended
+form. `#3`, `#9`, `#15` and `#17` remain open from previous runs, unchanged.
+
+### Added
+| Name | Type | City | URL |
+|------|------|------|-----|
+| StartLife | Accelerator + Incubator | Wageningen | https://startlife.nl |
+| StartHub Wageningen | Incubator + Community / Network | Wageningen | https://starthubwageningen.nl |
+| Wageningen Campus | Campus / Coworking | Wageningen | https://www.wageningencampus.nl |
+| Noviotech Campus | Campus / Coworking | Nijmegen | https://noviotechcampus.com |
+| ROOTS Innovation Hub | Campus / Coworking | Ede | https://rootshub.nl/en/ |
+| Health Valley Netherlands | Community / Network + Event | Nijmegen | https://www.healthvalley.nl |
+| Utrecht University Centre for Entrepreneurship | Support Program | Utrecht | https://www.uu.nl/en/organisation/centre-for-entrepreneurship |
+| Social Impact Factory | Campus / Coworking + Community / Network | Utrecht | https://www.socialimpactfactory.com |
+
+### Changed
+| Name | Change |
+|------|--------|
+| UtrechtInc (issue #19) | Secondary type set to Support Program; description rewritten from the programmes page; industries updated to Health, Sustainability, Education, AI. The submitted description and its "over 430 startups" claim were not applied verbatim |
+| Bakkie Impact | Description added |
+| CIC Monthly Meetup | Description added |
+| Duurzaamheidsfabriek | Description added |
+| Founder Mesh | Description added |
+| Fuse Enschede | Description added |
+| Het Groeicollege | Description added |
+| HumanX Europe | Description added |
+| Innovatieprogramma Zorgtech | Description added |
+| LevelUp | Description added |
+| Programma Zorgtech | Description added |
+| Rotterdam Partners | Description added |
+| Startup Missies | Description added |
+| The Stack | Description added |
+| Voorgoed Agency | Description added |
+
+### Flagged for Sander, not changed
+| Name | Issue |
+|------|--------|
+| Acceleratieprogramma Toekomstbestendig Bouwen (issue #28) | Held back. The ROM Utrecht Region page gives no start date ("nog nader te bepalen"), its success stories are from a named predecessor programme, and its application form points at NV NOM, the northern ROM. No current cohort could be confirmed |
+| Braventure (issue #3) | Unchanged from previous runs; awaiting a city or a convention for province-wide entries |
+| Starters Centrum Limburg (#9), Kennispoort Regio Zwolle (#15), Startclub Arnhem (#17) | Unchanged. All three turn on the same scope question: general new-business starter support, or startups only |
+| Noviotech Campus | Added, but its own campus pages make no startup-specific offer; the acceleration programmes there are run by Briskr (id 190) |
+| Wageningen Campus | Added, but overlaps StartHub Wageningen and StartLife, which it names as its startup support. Drop the campus if that is too granular |
+| Social Impact Factory | The issue called it B Corp certified; no page read this run mentions B Corp, so the claim is not in the description |
+| Founder Mesh | Listed as "Founder Mesh"; the brand is "Founders Mesh" |
+| Workspot | Description left empty: every indexed page reads as a commercial office-rental and virtual-office broker rather than a founder initiative. Worth a scope look |
+| Noorderwind, House of Founders, SHINE, Founders Boxing Club, TechSocial | Descriptions left empty: no current source found for any of them this run. Several may be dormant |
+| CIRCO Tracks, Circulair Loket, Circulaire Ketenprojecten, Circular Ideation Lab | All four bluecity.nl `/zakelijke-programma-s/` pages return navigation and contact details with no body content. The indexed path for Circulair Loket is now `/programmas/circulair-loket` |
+| Rotterdam Partners | URL resolves, but rotterdam.info is the live site; rotterdampartners.nl is used only for Dutch vacancies |
+| Het Groeicollege | Description written from the programme page, but ece.nl/growth-programmes still lists sibling programmes with 2021 and 2022 dates |
+| Amsterdam Tech Week | Description still empty; unchanged from 14 December |
+
+### Links verified
+Records with `id` 65–86 (21 URLs) were checked this run. Next run should continue
+from `id` 87.
+
+**Method caveat for this run.** No approver was present, so direct fetches of the
+listed URLs were refused and every URL had to be checked by whether it appears in
+search results. That is weaker evidence than previous sweeps: absence from a
+US-facing index is not a 404, especially for small Dutch sites. The findings below
+are graded accordingly and none was acted on.
+
+| Name | Finding |
+|------|--------|
+| New Energy Validation & Acceleration | Strongest concern. newenergychallenge.com is absent from the index and the only coverage of Shell's New Energy Challenge dates from 2017–2019. Likely a discontinued programme on a dead domain |
+| Rise Program, Shine Program | The scaleups.techleap.nl subdomain is absent; techleap.nl/rise is indexed, so Rise appears to have moved. No equivalent page was found for Shine at all |
+| Accelerator Program, Cyber Security Validation & Acceleration, Maritime Validation & Acceleration | The listed yesdelft.com `/services/` and `/events/` paths are absent; YES!Delft now publishes these under `/incubator-programs/vertical-deep-dives/` and `/events/maritime-program/` |
+| Ignition Programme, Soft Landing | Indexed paths are sbicnoordwijk.nl/ignition-program and /soft-landing, without the "-programme" suffix. Ignition is current: a 2026 FAQ document is published |
+| The Hague & Partners | thehague.com/partners/en and partners.thehague.com are indexed; the listed `/partners/nl` path is not |
+| Start Up & Lift Off | unmannedvalley.nl/su-lo/ is absent and no page for the programme was found; the subsidy scheme coverage dates from 2021 |
+| PortXL (Maritime Accelerator), Startup in Residence, HortiTech, Hortiscience Validation & Acceleration | Domain absent from the index, but each organisation is demonstrably active: PortXL presented a 2026 cohort of eleven, Startup in Residence Intergov won EEPA 2025, HIC runs with YES!Delft and Delphy. Most likely an indexing gap rather than a dead site |
+| ScaleBooster, Green Chemistry Accelerator | scalebooster.nl and groenechemie.nl are both absent from the index with no corroborating current coverage. Unresolved |
+| Globaliser Program | Unchanged: dutchbasecamp.org still 302s to baceglobal.org and the `organization` field is still out of date |
+| AI Validation & Acceleration, Health Tech Accelerator, MedTech Validation & Acceleration, Pole Position Program | Listed URLs confirmed present in the index. Health Tech Accelerator points at a 2024 news item rather than a programme page |
+
+### Housekeeping
+The Vercel `GITHUB_TOKEN` expires 28 November 2027, so no warning is due. The
+first warning is scheduled for the review on or after 28 October 2027.
