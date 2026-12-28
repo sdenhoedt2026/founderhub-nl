@@ -362,3 +362,83 @@ are graded accordingly and none was acted on.
 ### Housekeeping
 The Vercel `GITHUB_TOKEN` expires 28 November 2027, so no warning is due. The
 first warning is scheduled for the review on or after 28 October 2027.
+
+## 2026-12-28 (weekly review)
+
+Nine `submission` issues from the 26 December discovery run were screened; seven
+were added and two held back on the same scope question as `#9`, `#15` and `#17`.
+One `correction` issue was applied in amended form. `#3`, `#9`, `#15`, `#17` and
+`#28` remain open from previous runs, unchanged.
+
+### Added
+| Name | Type | City | URL |
+|------|------|------|-----|
+| Take-off | Support Program | The Netherlands | https://www.nwo.nl/en/researchprogrammes/take-off |
+| Faculty of Impact | Support Program + Accelerator | The Netherlands | https://facultyofimpact.nl/ |
+| Social Enterprise NL | Community / Network + Support Program | The Netherlands | https://social-enterprise.nl/ |
+| ClimateLaunchpad Netherlands | Accelerator + Event | Amsterdam | https://climatelaunchpad.org/countries/netherlands/ |
+| Proof-of-concept Funding (Vroegefasefinanciering) | Support Program | The Netherlands | https://english.rvo.nl/subsidies-financing/proof-concept-funding |
+| Innovatiekrediet | Support Program | The Netherlands | https://english.rvo.nl/subsidies-financing/innovation-credit |
+| F&A Next | Event | Wageningen | https://www.fanext.com/ |
+
+### Changed
+| Name | Change |
+|------|--------|
+| StartupAmsterdam (issue #30) | Renamed from "Startup Amsterdam" to the official one-word spelling; organisation corrected from I amsterdam to City of Amsterdam; description rewritten to carry the sender's substance in house style. The submitted description was not applied verbatim |
+| Apollo14 | Description added |
+| Campus Regeling Zuid Holland | Description added |
+| Energie Financieringsdesk TKI | Description added |
+| Globaliser Program | Description added |
+| Meet your Co-founder | Description added |
+| Rotterdam Science Tower | Description added |
+| Scale-up UnConference | Description added |
+| The Hague & Partners | Description added |
+
+### Flagged for Sander, not changed
+| Name | Issue |
+|------|--------|
+| ESA Technology Broker NL (id 106) | **Recommend removal.** SBIC Noordwijk's own page describes the brokerage in the past tense and gives its term as Q3 2022 to Q3 2025. The listed domain is also absent from the index |
+| ACCEZ (id 96) | **Likely concluded.** Erasmus University publishes a November 2023 "ACCEZ final report" and board brief, and accez.nl is absent from the index. Worth a decision |
+| SHE LEADS+ Annual Event (id 154) | The listed ece.nl page no longer mentions SHE LEADS at all; its content sits on archive.ece.nl with 2022 and 2023 events |
+| Qredits (issue #31), Ondernemersklankbord (issue #34) | Both verified as real and current, both held back. They raise the same scope question as #9, #15 and #17: general small-business and SME support rather than startup-facing. Five issues now turn on this one answer |
+| Climate Tech Scale-up Support (id 103), Hydrogen Innovation Community Events (id 142) | Both have an empty `url` field |
+| Energie Financieringsdesk TKI (id 105) | Description added, but the `organization` field reads "Provincie Zuid Holland" while the desk is run by Energy Innovation NL. Left for you rather than changed on my own judgement |
+| US Fasttrack (id 87) | scalenl.com is absent from the index and all ScaleNL accelerator coverage found stops at the 2023 West Coast cohort. The name "US Fasttrack" appears nowhere |
+| Circular Factory (id 1) | Description left empty. Both the English and Dutch bluecity.nl programme pages return navigation only, and the listed circular-factory.com domain is absent from the index |
+| CIRCO Tracks, Circulair Loket, Circulaire Ketenprojecten, Circular Ideation Lab (ids 99-102) | Unchanged from 21 December: all four bluecity.nl `/zakelijke-programma-s/` pages still return navigation with no body content |
+| Campus Regeling Zuid Holland (id 128) | Description added from the provincial decision, but the scheme was amended in December 2024 and a 2025 "Subsidieregeling innovatiecampussen Zuid-Holland" appears to succeed it. Name and URL may be stale |
+| The Hague & Partners (id 66) | Description added, but the agency's own about page never mentions startups or founders. Scope look worthwhile, as with Rotterdam Partners |
+| Founder Fuel (id 169) | Description left empty. FounderFuel reads primarily as a VC fund that also runs an Amsterdam hub and events; no programme page was found |
+| Apollo14 (id 20) | Description added, but the only substantive source found dates from 2020, and Saturnusstraat 14 currently appears in office-rental listings |
+
+### Links verified
+Records with `id` 87-106 (20 URLs) were checked this run. Next run should continue
+from `id` 107.
+
+**Method caveat, second run running.** Direct fetches of the listed URLs were
+refused again because no approver was present, so presence in search results was
+once more the only available test. Absence from a US-facing index is not a 404,
+especially for small Dutch sites, and the findings are graded accordingly. Two
+consecutive degraded sweeps is itself worth a decision: link verification is the
+directory's core purpose.
+
+| Name | Finding |
+|------|--------|
+| ESA Technology Broker NL | Strongest concern. Domain absent, and the programme's own host describes it in the past tense with a term ending Q3 2025. See above |
+| ACCEZ | Second concern. Domain absent and a 2023 final report published. See above |
+| US Fasttrack | Domain absent, coverage stops at 2023, listed programme name unattested. See above |
+| Validation Program | The listed yesdelft.com `/services/validation-lab/` path is absent; YES!Delft now publishes programmes under `/incubator-programs/`. Note that `/services/meet-your-co-founder` is still indexed, so the `/services/` prefix is not dead wholesale |
+| Energie Financieringsdesk TKI | The listed `/nl/subsidiemogelijkheden/financieringsloket/` path is absent; the live equivalent is topsectorenergie.nl/en/financing/financing-desk |
+| unlock_incubation | Alive. Both the listed `/en/programmas/unlock_-incubation/` path and a newer `/en/programs/unlock-incubation/` are indexed |
+| ESA BIC Noordwijk, Smart Hydrogen Hub | Listed URLs confirmed present in the index |
+| Planet B.io Community Program, Biotech Training Facility | Domains absent from the index, but both organisations are demonstrably active, so most likely an indexing gap. Biotech Training Facility is a training facility rather than a founder initiative, which is a scope question of its own |
+| Cyber Security Incubatieprogramma | Not a dead link, but the record points at the bare yesdelft.com homepage rather than a programme page |
+| CIRCO Tracks, Circulair Loket, Circulaire Ketenprojecten, Circular Ideation Lab | Unchanged. See above |
+| Climate Tech Scale-up Support | No URL to check |
+| Dutch New Narrative Lab | Not reached this run |
+
+### Housekeeping
+The Vercel `GITHUB_TOKEN` expires 28 November 2027, so no warning is due. The
+first warning is scheduled for the review on or after 28 October 2027.
+
+---
